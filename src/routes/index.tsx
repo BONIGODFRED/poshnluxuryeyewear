@@ -84,7 +84,7 @@ function Index() {
           fetchPriority="high"
         />
         <div className="hero-fade" />
-        <div className="relative h-full flex flex-col justify-between px-6 pt-10 pb-8">
+        <div className="relative h-full flex flex-col px-6 pt-10 pb-8">
           <div className="flex items-center justify-between">
             <span className="font-display italic text-gold text-xl tracking-wide">
               Poshnluxury
@@ -93,7 +93,7 @@ function Index() {
               Eyewear · GH
             </span>
           </div>
-          <div className="mt-14">
+          <div className="mt-10">
             <p className="text-[11px] uppercase tracking-[0.35em] text-gold mb-4">
               Lashibi, Accra
             </p>
