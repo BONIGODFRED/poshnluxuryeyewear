@@ -1,38 +1,36 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import heroImg from "@/assets/hero.jpg";
 import ariaNoir from "@/assets/gallery-aria-noir.jpg";
 import koblaGold from "@/assets/gallery-kobla-gold.jpg";
 import makolaSmoked from "@/assets/gallery-makola-smoked.jpg";
 import nimaTortoise from "@/assets/gallery-nima-tortoise.jpg";
 import reviewAma from "@/assets/review-ama.jpg";
+import { supabase } from "@/integrations/supabase/client";
+import { cedis, useCart, type Product } from "@/lib/cart";
+import { DIRECTIONS_URL, PHONE, SOCIALS, WHATSAPP } from "@/lib/shop";
 
-const PHONE = "0508041316";
-const WHATSAPP = "233508041316"; // Ghana country code
-const DIRECTIONS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Poshnluxury+eyewear+Lashibi+Accra";
-
-const gallery = [
-  { name: "Aria Noir", desc: "Glossy cat-eye · UV400", img: ariaNoir },
-  { name: "Kobla Gold", desc: "Metal round · tinted", img: koblaGold },
-  { name: "Makola Smoked", desc: "Square frame · grey", img: makolaSmoked },
-  { name: "Nima Tortoise", desc: "Oversized · brown", img: nimaTortoise },
-];
+const fallbackImages: Record<string, string> = {
+  "Aria Noir": ariaNoir,
+  "Kobla Gold": koblaGold,
+  "Makola Smoked": makolaSmoked,
+  "Nima Tortoise": nimaTortoise,
+};
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Poshnluxury Eyewear — Luxury Sunglasses in Lashibi, Accra" },
+      { title: "Poshnluxury Eyewear — Shop Luxury Sunglasses in Lashibi, Accra" },
       {
         name: "description",
         content:
-          "Poshnluxury is a premium sunglasses boutique in Lashibi, Accra. Glossy designer frames cut for the Ghanaian sun. Call or WhatsApp 050 804 1316.",
+          "Shop glossy designer sunglasses from Poshnluxury in Lashibi, Accra. Add to cart and order straight on WhatsApp. Call 050 804 1316.",
       },
-      { property: "og:title", content: "Poshnluxury Eyewear — Luxury Sunglasses in Lashibi" },
+      { property: "og:title", content: "Poshnluxury Eyewear — Shop Luxury Sunglasses" },
       {
         property: "og:description",
         content:
-          "Glossy designer sunglasses, cut for the Ghanaian sun. Visit Poshnluxury in Lashibi, Accra.",
+          "Glossy designer sunglasses, cut for the Ghanaian sun. Order straight on WhatsApp.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -66,12 +64,29 @@ function useReveal() {
 
 function Index() {
   const rootRef = useReveal();
+  const cart = useCart();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [added, setAdded] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("products")
+      .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
+      .order("sort_order", { ascending: true })
+      .then(({ data }) => {
+        if (!active) return;
+        setProducts((data ?? []) as Product[]);
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
-    <div
-      ref={rootRef}
-      className="bg-ink text-sand font-body min-h-screen pb-28"
-    >
+    <div ref={rootRef} className="bg-ink text-sand font-body min-h-screen pb-28">
       {/* HERO */}
       <section className="relative h-[560px] overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-[#3a2c1c] via-[#241c15] to-[#1a1410]" />
@@ -86,23 +101,22 @@ function Index() {
         <div className="hero-fade" />
         <div className="relative h-full flex flex-col px-6 pt-10 pb-8">
           <div className="flex items-center justify-between">
-            <span className="font-display italic text-gold text-xl tracking-wide">
-              Poshnluxury
-            </span>
-            <span className="text-[10px] uppercase tracking-[0.3em] text-cream/50">
-              Eyewear · GH
-            </span>
+            <span className="font-display italic text-gold text-xl tracking-wide">Poshnluxury</span>
+            <Link
+              to="/cart"
+              className="rounded-full bg-cream/10 px-3 py-1.5 text-[11px] text-sand ring-1 ring-cream/20"
+            >
+              Cart · {cart.count}
+            </Link>
           </div>
           <div className="mt-10">
-            <p className="text-[11px] uppercase tracking-[0.35em] text-gold mb-4">
-              Lashibi, Accra
-            </p>
+            <p className="text-[11px] uppercase tracking-[0.35em] text-gold mb-4">Lashibi, Accra</p>
             <h1 className="font-display text-6xl leading-[0.95] text-sand max-w-[30ch]">
               Shades that <span className="italic text-gold">slip</span> on sharp.
             </h1>
             <p className="mt-5 text-sm leading-relaxed text-cream/70 max-w-[34ch] text-pretty">
-              Glossy designer sunglasses, cut for the Ghanaian sun. Confident
-              frames, poured gold, a little glamour.
+              Glossy designer sunglasses, cut for the Ghanaian sun. Add your picks to the bag and
+              order straight on WhatsApp.
             </p>
           </div>
         </div>
@@ -118,9 +132,7 @@ function Index() {
             <p className="font-display text-2xl text-sand leading-tight">
               5.0 <span className="text-gold">★</span>
             </p>
-            <p className="text-[11px] text-cream/50 mt-1">
-              Sunglasses store · 2.6 km
-            </p>
+            <p className="text-[11px] text-cream/50 mt-1">Sunglasses store · 2.6 km</p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1.5 text-[11px] font-medium text-gold ring-1 ring-gold/25">
             <span className="size-1.5 rounded-full bg-gold" />
@@ -146,49 +158,76 @@ function Index() {
           data-reveal
           className="rise-on-scroll text-base leading-relaxed text-cream/75 max-w-[46ch] text-pretty"
         >
-          Poshnluxury is a small eyewear boutique in Lashibi where every frame is
-          chosen by hand. We pair warm West-African light with glossy, sculpted
-          acetate — the kind of sunglasses that make a plain street corner feel
-          like a fitting room.
+          Poshnluxury is a small eyewear boutique in Lashibi where every frame is chosen by hand. We
+          pair warm West-African light with glossy, sculpted acetate — the kind of sunglasses that
+          make a plain street corner feel like a fitting room.
         </p>
       </section>
 
-      {/* GALLERY */}
-      <section className="pb-12">
-        <div className="px-6 mb-5 flex items-end justify-between">
-          <h3 className="font-display text-2xl text-sand">The Collection</h3>
+      {/* SHOP */}
+      <section id="shop" className="px-6 pb-12">
+        <div className="mb-5 flex items-end justify-between">
+          <h3 className="font-display text-3xl text-sand">Shop</h3>
           <span className="text-[11px] uppercase tracking-[0.25em] text-cream/40">
-            Swipe
+            {products.length} frames
           </span>
         </div>
-        <div className="gallery-track pl-6 pr-5">
-          {gallery.map((item) => (
-            <div key={item.name} className="snap-start-item shrink-0 w-[240px]">
-              <img
-                src={item.img}
-                alt={`${item.name} — ${item.desc}`}
-                width={768}
-                height={1024}
-                loading="lazy"
-                className="w-[240px] aspect-[3/4] object-cover rounded-xl ring-1 ring-black/5"
-              />
-              <p className="mt-3 font-display text-lg text-sand">{item.name}</p>
-              <p className="text-[12px] text-cream/50">{item.desc}</p>
-            </div>
-          ))}
-        </div>
+
+        {loading ? (
+          <p className="text-sm text-cream/50">Loading frames…</p>
+        ) : products.length === 0 ? (
+          <p className="text-sm text-cream/50">No frames listed yet — check back soon.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-4">
+            {products.map((p) => {
+              const img = p.image_url || fallbackImages[p.name];
+              return (
+                <div key={p.id} className="flex flex-col">
+                  <div className="relative">
+                    {img ? (
+                      <img
+                        src={img}
+                        alt={`${p.name} — ${p.description}`}
+                        loading="lazy"
+                        className={`w-full aspect-[3/4] object-cover rounded-xl ring-1 ring-black/5 ${
+                          p.in_stock ? "" : "opacity-40"
+                        }`}
+                      />
+                    ) : (
+                      <div className="w-full aspect-[3/4] rounded-xl bg-cream/5 ring-1 ring-cream/10" />
+                    )}
+                    {!p.in_stock && (
+                      <span className="absolute top-2 left-2 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] uppercase tracking-wider text-cream/80 ring-1 ring-cream/20">
+                        Out of stock
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-3 font-display text-lg text-sand leading-tight">{p.name}</p>
+                  <p className="text-[12px] text-cream/50">{p.description}</p>
+                  <p className="mt-1 text-sm text-gold">{cedis(Number(p.price_cedis))}</p>
+                  <button
+                    type="button"
+                    disabled={!p.in_stock}
+                    onClick={() => {
+                      cart.add(p);
+                      setAdded(p.id);
+                      setTimeout(() => setAdded(null), 1200);
+                    }}
+                    className="mt-2 h-10 rounded-lg bg-gold text-ink text-sm font-medium disabled:bg-cream/10 disabled:text-cream/40 transition-colors"
+                  >
+                    {!p.in_stock ? "Unavailable" : added === p.id ? "Added ✓" : "Add to bag"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* REVIEW */}
-      <section className="px-6 pb-14">
-        <div
-          data-reveal
-          className="rise-on-scroll glass rounded-2xl ring-1 ring-black/5 p-6"
-        >
-          <div
-            className="flex gap-1 text-gold text-lg mb-3"
-            aria-label="5.0 out of 5"
-          >
+      <section className="px-6 pb-12">
+        <div data-reveal className="rise-on-scroll glass rounded-2xl ring-1 ring-black/5 p-6">
+          <div className="flex gap-1 text-gold text-lg mb-3" aria-label="5.0 out of 5">
             <span>★</span>
             <span>★</span>
             <span>★</span>
@@ -196,8 +235,8 @@ function Index() {
             <span>★</span>
           </div>
           <p className="font-display text-2xl leading-snug text-sand italic">
-            “The first thing I noticed was the fit. These sit like they were made
-            for me — and the gold rim catches the sun all day.”
+            “The first thing I noticed was the fit. These sit like they were made for me — and the
+            gold rim catches the sun all day.”
           </p>
           <div className="mt-5 flex items-center gap-3">
             <img
@@ -216,12 +255,42 @@ function Index() {
         </div>
       </section>
 
+      {/* SOCIALS */}
+      <section className="px-6 pb-16">
+        <h3 className="font-display text-2xl text-sand mb-4">Follow the house</h3>
+        <div className="grid grid-cols-2 gap-3">
+          {SOCIALS.map((s) => (
+            <a
+              key={s.name}
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="h-12 rounded-xl bg-cream/8 ring-1 ring-cream/15 grid place-items-center text-sm text-sand hover:bg-cream/15 transition-colors"
+            >
+              {s.name}
+            </a>
+          ))}
+        </div>
+        <div className="mt-6 flex items-center gap-4 text-[11px] text-cream/40">
+          <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">
+            Directions
+          </a>
+          <Link to="/auth">Owner login</Link>
+        </div>
+      </section>
+
       {/* STICKY ACTION BAR */}
       <div className="glassbar fixed bottom-0 inset-x-0 z-20 px-4 pt-3 pb-4 border-t border-cream/10">
         <div className="flex gap-2.5">
+          <Link
+            to="/cart"
+            className="flex-[1.4] bg-gold text-ink font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-gold transition-colors hover:brightness-95"
+          >
+            Bag · {cart.count} {cart.count > 0 && `· ${cedis(cart.total)}`}
+          </Link>
           <a
             href={`tel:${PHONE}`}
-            className="flex-1 bg-gold text-ink font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-gold transition-colors hover:brightness-95"
+            className="flex-1 bg-cream/10 text-sand font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-cream/15 transition-colors hover:bg-cream/15"
           >
             Call
           </a>
@@ -232,14 +301,6 @@ function Index() {
             className="flex-1 bg-cream/10 text-sand font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-cream/15 transition-colors hover:bg-cream/15"
           >
             WhatsApp
-          </a>
-          <a
-            href={DIRECTIONS_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 bg-cream/10 text-sand font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-cream/15 transition-colors hover:bg-cream/15"
-          >
-            Directions
           </a>
         </div>
       </div>
