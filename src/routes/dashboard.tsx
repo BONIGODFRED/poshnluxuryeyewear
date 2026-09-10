@@ -1,0 +1,264 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { cedis, type Product } from "@/lib/cart";
+
+export const Route = createFileRoute("/dashboard")({
+  head: () => ({
+    meta: [
+      { title: "Owner Dashboard — Poshnluxury Eyewear" },
+      { name: "description", content: "Manage Poshnluxury Eyewear products, prices and stock." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: Dashboard,
+});
+
+type Draft = {
+  name: string;
+  description: string;
+  price: string;
+  image: string | null;
+};
+
+const emptyDraft: Draft = { name: "", description: "", price: "", image: null };
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, 900 / img.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+function Dashboard() {
+  const navigate = useNavigate();
+  const [state, setState] = useState<"loading" | "denied" | "ready">("loading");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    const { data } = await supabase
+      .from("products")
+      .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
+      .order("sort_order", { ascending: true });
+    setProducts((data ?? []) as Product[]);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const { data: sessionData } = await supabase.auth.getSession();
+      if (!sessionData.session) {
+        navigate({ to: "/auth" });
+        return;
+      }
+      const { data: isAdmin } = await supabase.rpc("has_role", {
+        _user_id: sessionData.session.user.id,
+        _role: "admin",
+      });
+      if (!isAdmin) {
+        setState("denied");
+        return;
+      }
+      await load();
+      setState("ready");
+    })();
+  }, [navigate, load]);
+
+  const addProduct = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMessage(null);
+    const { error } = await supabase.from("products").insert({
+      name: draft.name.trim(),
+      description: draft.description.trim(),
+      price_cedis: Number(draft.price) || 0,
+      image_url: draft.image,
+      in_stock: true,
+      sort_order: products.length,
+    });
+    setBusy(false);
+    if (error) return setMessage(error.message);
+    setDraft(emptyDraft);
+    setMessage("Product added ✓");
+    load();
+  };
+
+  const update = async (id: string, patch: Partial<Product>) => {
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+    await supabase.from("products").update(patch).eq("id", id);
+  };
+
+  const remove = async (id: string) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+    await supabase.from("products").delete().eq("id", id);
+  };
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    navigate({ to: "/" });
+  };
+
+  if (state === "loading") {
+    return (
+      <div className="bg-ink text-sand font-body min-h-screen grid place-items-center">
+        <p className="text-sm text-cream/50">Loading dashboard…</p>
+      </div>
+    );
+  }
+
+  if (state === "denied") {
+    return (
+      <div className="bg-ink text-sand font-body min-h-screen px-6 pt-16">
+        <h1 className="font-display text-3xl text-sand mb-3">No access</h1>
+        <p className="text-sm text-cream/60 mb-6">
+          This account isn't the shop owner. Sign in with the owner account to manage products.
+        </p>
+        <button onClick={signOut} className="h-11 px-5 rounded-xl bg-gold text-ink text-sm font-medium">
+          Sign out
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-ink text-sand font-body min-h-screen px-6 pt-10 pb-16">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <Link to="/" className="text-[12px] text-cream/50 hover:text-gold">
+            ← Back to shop
+          </Link>
+          <h1 className="font-display text-4xl text-sand mt-2">Dashboard</h1>
+        </div>
+        <button
+          onClick={signOut}
+          className="text-[12px] text-cream/50 hover:text-gold ring-1 ring-cream/15 rounded-full px-3 py-1.5"
+        >
+          Sign out
+        </button>
+      </div>
+
+      {/* ADD PRODUCT */}
+      <form onSubmit={addProduct} className="glass rounded-2xl ring-1 ring-black/5 p-5 mb-10 space-y-3">
+        <h2 className="font-display text-2xl text-sand">Add a frame</h2>
+        <input
+          required
+          value={draft.name}
+          onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+          placeholder="Name — e.g. Aria Noir"
+          className="w-full h-12 rounded-xl bg-cream/8 ring-1 ring-cream/15 px-4 text-sm text-sand placeholder:text-cream/30 focus:outline-none focus:ring-gold/60"
+        />
+        <input
+          value={draft.description}
+          onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+          placeholder="Short description"
+          className="w-full h-12 rounded-xl bg-cream/8 ring-1 ring-cream/15 px-4 text-sm text-sand placeholder:text-cream/30 focus:outline-none focus:ring-gold/60"
+        />
+        <input
+          required
+          type="number"
+          min="0"
+          step="0.01"
+          value={draft.price}
+          onChange={(e) => setDraft({ ...draft, price: e.target.value })}
+          placeholder="Price in GH₵"
+          className="w-full h-12 rounded-xl bg-cream/8 ring-1 ring-cream/15 px-4 text-sm text-sand placeholder:text-cream/30 focus:outline-none focus:ring-gold/60"
+        />
+        <label className="flex items-center justify-center h-12 rounded-xl bg-cream/8 ring-1 ring-dashed ring-cream/25 text-sm text-cream/60 cursor-pointer hover:bg-cream/15">
+          {draft.image ? "Photo chosen ✓" : "Upload photo"}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (file) setDraft({ ...draft, image: await fileToDataUrl(file) });
+            }}
+          />
+        </label>
+        {draft.image && (
+          <img src={draft.image} alt="New product preview" className="w-24 aspect-[3/4] object-cover rounded-lg ring-1 ring-cream/15" />
+        )}
+        <button
+          type="submit"
+          disabled={busy}
+          className="w-full h-12 rounded-xl bg-gold text-ink font-medium text-sm disabled:opacity-60"
+        >
+          {busy ? "Saving…" : "Add product"}
+        </button>
+        {message && <p className="text-[12px] text-gold">{message}</p>}
+      </form>
+
+      {/* PRODUCT LIST */}
+      <h2 className="font-display text-2xl text-sand mb-4">Your frames · {products.length}</h2>
+      <div className="space-y-4">
+        {products.map((p) => (
+          <div key={p.id} className="glass rounded-2xl ring-1 ring-black/5 p-4">
+            <div className="flex gap-4">
+              {p.image_url ? (
+                <img
+                  src={p.image_url}
+                  alt={p.name}
+                  className={`w-16 aspect-[3/4] object-cover rounded-lg ring-1 ring-cream/15 ${p.in_stock ? "" : "opacity-40"}`}
+                />
+              ) : (
+                <div className="w-16 aspect-[3/4] rounded-lg bg-cream/5 ring-1 ring-cream/10" />
+              )}
+              <div className="flex-1 space-y-2">
+                <input
+                  value={p.name}
+                  onChange={(e) => update(p.id, { name: e.target.value })}
+                  className="w-full h-10 rounded-lg bg-cream/8 ring-1 ring-cream/15 px-3 text-sm text-sand focus:outline-none focus:ring-gold/60"
+                />
+                <div className="flex items-center gap-2">
+                  <span className="text-[12px] text-cream/50">GH₵</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={Number(p.price_cedis)}
+                    onChange={(e) => update(p.id, { price_cedis: Number(e.target.value) || 0 })}
+                    className="w-28 h-10 rounded-lg bg-cream/8 ring-1 ring-cream/15 px-3 text-sm text-sand focus:outline-none focus:ring-gold/60"
+                  />
+                  <span className="text-[12px] text-gold">{cedis(Number(p.price_cedis))}</span>
+                </div>
+              </div>
+            </div>
+            <div className="mt-3 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => update(p.id, { in_stock: !p.in_stock })}
+                className={`h-10 px-4 rounded-lg text-sm font-medium ring-1 transition-colors ${
+                  p.in_stock
+                    ? "bg-gold/15 text-gold ring-gold/30"
+                    : "bg-cream/10 text-cream/60 ring-cream/20"
+                }`}
+              >
+                {p.in_stock ? "In stock — tap to mark out" : "Out of stock — tap to restock"}
+              </button>
+              <button
+                type="button"
+                onClick={() => remove(p.id)}
+                className="text-[12px] text-cream/40 hover:text-red-400"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
