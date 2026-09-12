@@ -68,9 +68,20 @@ function useReveal() {
   return ref;
 }
 
+function useShopStatus() {
+  const [status, setStatus] = useState(() => getShopStatus());
+  useEffect(() => {
+    setStatus(getShopStatus());
+    const id = setInterval(() => setStatus(getShopStatus()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  return status;
+}
+
 function Index() {
   const rootRef = useReveal();
   const cart = useCart();
+  const status = useShopStatus();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState<string | null>(null);
