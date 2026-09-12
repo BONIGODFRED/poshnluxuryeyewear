@@ -8,7 +8,13 @@ import nimaTortoise from "@/assets/gallery-nima-tortoise.jpg";
 import reviewAma from "@/assets/review-ama.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart, type Product } from "@/lib/cart";
-import { DIRECTIONS_URL, PHONE, SOCIALS, WHATSAPP } from "@/lib/shop";
+import {
+  DIRECTIONS_URL,
+  getShopStatus,
+  PHONE,
+  SOCIALS,
+  WHATSAPP,
+} from "@/lib/shop";
 
 const fallbackImages: Record<string, string> = {
   "Aria Noir": ariaNoir,
