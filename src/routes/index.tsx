@@ -89,7 +89,7 @@ function Index() {
     <div ref={rootRef} className="bg-ink text-sand font-body min-h-screen pb-28">
       {/* HERO */}
       <section className="relative h-[560px] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#3a2c1c] via-[#241c15] to-[#1a1410]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#2a1f4d] via-[#1d1539] to-[#120c24]" />
         <img
           src={heroImg}
           alt="A confident woman wearing glossy gold-frame designer sunglasses in warm Accra sunlight"
@@ -101,20 +101,20 @@ function Index() {
         <div className="hero-fade" />
         <div className="relative h-full flex flex-col px-6 pt-10 pb-8">
           <div className="flex items-center justify-between">
-            <span className="font-display italic text-gold text-xl tracking-wide">Poshnluxury</span>
+            <span className="font-display italic text-hero-accent text-xl tracking-wide">Poshnluxury</span>
             <Link
               to="/cart"
-              className="rounded-full bg-cream/10 px-3 py-1.5 text-[11px] text-sand ring-1 ring-cream/20"
+              className="rounded-full bg-hero-text/10 px-3 py-1.5 text-[11px] text-hero-text ring-1 ring-hero-text/20"
             >
               Cart · {cart.count}
             </Link>
           </div>
           <div className="mt-10">
-            <p className="text-[11px] uppercase tracking-[0.35em] text-gold mb-4">Lashibi, Accra</p>
-            <h1 className="font-display text-6xl leading-[0.95] text-sand max-w-[30ch]">
-              Shades that <span className="italic text-gold">slip</span> on sharp.
+            <p className="text-[11px] uppercase tracking-[0.35em] text-hero-accent mb-4">Lashibi, Accra</p>
+            <h1 className="font-display text-6xl leading-[0.95] text-hero-text max-w-[30ch]">
+              Shades that <span className="italic text-hero-accent">slip</span> on sharp.
             </h1>
-            <p className="mt-5 text-sm leading-relaxed text-cream/70 max-w-[34ch] text-pretty">
+            <p className="mt-5 text-sm leading-relaxed text-hero-text/70 max-w-[34ch] text-pretty">
               Glossy designer sunglasses, cut for the Ghanaian sun. Add your picks to the bag and
               order straight on WhatsApp.
             </p>
