@@ -48,6 +48,7 @@
   --color-cream: var(--cream);
   --color-hero-text: var(--hero-text);
   --color-hero-accent: var(--hero-accent);
+  --color-emerald: var(--emerald);
 
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body: "Jost", system-ui, sans-serif;
