@@ -68,7 +68,7 @@ export const DIRECTIONS_URL =
 
 export const SOCIALS = [
   { name: "Instagram", url: "https://www.instagram.com/poshnluxury_eyewear" },
-  { name: "TikTok", url: "https://www.tiktok.com/@poshnluxury_eyewear" },
-  { name: "Snapchat", url: "https://www.snapchat.com/add/poshnluxury_eyewear" },
+  { name: "TikTok", url: "https://www.tiktok.com/@poshnluxury?_r=1&_t=ZS-99fl0F5v4K0" },
+  { name: "Snapchat", url: "https://snapchat.com/t/zeAoJhhy" },
   { name: "Facebook", url: "https://www.facebook.com/poshnluxuryeyewear" },
 ];
