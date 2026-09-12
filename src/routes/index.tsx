@@ -8,7 +8,13 @@ import nimaTortoise from "@/assets/gallery-nima-tortoise.jpg";
 import reviewAma from "@/assets/review-ama.jpg";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart, type Product } from "@/lib/cart";
-import { DIRECTIONS_URL, PHONE, SOCIALS, WHATSAPP } from "@/lib/shop";
+import {
+  DIRECTIONS_URL,
+  getShopStatus,
+  PHONE,
+  SOCIALS,
+  WHATSAPP,
+} from "@/lib/shop";
 
 const fallbackImages: Record<string, string> = {
   "Aria Noir": ariaNoir,
@@ -62,9 +68,20 @@ function useReveal() {
   return ref;
 }
 
+function useShopStatus() {
+  const [status, setStatus] = useState(() => getShopStatus());
+  useEffect(() => {
+    setStatus(getShopStatus());
+    const id = setInterval(() => setStatus(getShopStatus()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  return status;
+}
+
 function Index() {
   const rootRef = useReveal();
   const cart = useCart();
+  const status = useShopStatus();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState<string | null>(null);
@@ -134,9 +151,17 @@ function Index() {
             </p>
             <p className="text-[11px] text-cream/50 mt-1">Sunglasses store · 2.6 km</p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1.5 text-[11px] font-medium text-gold ring-1 ring-gold/25">
-            <span className="size-1.5 rounded-full bg-gold" />
-            Opens 9am Wed
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium ring-1 transition-colors ${
+              status.open
+                ? "bg-emerald/15 text-emerald ring-emerald/25"
+                : "bg-gold/15 text-gold ring-gold/25"
+            }`}
+          >
+            <span
+              className={`size-1.5 rounded-full ${status.open ? "bg-emerald" : "bg-gold"}`}
+            />
+            {status.label}
           </span>
         </div>
         <div className="mt-4 pt-4 border-t border-cream/10 flex items-center gap-5 text-[12px] text-cream/60">
