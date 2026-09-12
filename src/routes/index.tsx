@@ -151,9 +151,17 @@ function Index() {
             </p>
             <p className="text-[11px] text-cream/50 mt-1">Sunglasses store · 2.6 km</p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1.5 text-[11px] font-medium text-gold ring-1 ring-gold/25">
-            <span className="size-1.5 rounded-full bg-gold" />
-            Opens 9am Wed
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium ring-1 transition-colors ${
+              status.open
+                ? "bg-emerald/15 text-emerald ring-emerald/25"
+                : "bg-gold/15 text-gold ring-gold/25"
+            }`}
+          >
+            <span
+              className={`size-1.5 rounded-full ${status.open ? "bg-emerald" : "bg-gold"}`}
+            />
+            {status.label}
           </span>
         </div>
         <div className="mt-4 pt-4 border-t border-cream/10 flex items-center gap-5 text-[12px] text-cream/60">
