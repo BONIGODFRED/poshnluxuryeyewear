@@ -23,6 +23,123 @@ const fallbackImages: Record<string, string> = {
   "Nima Tortoise": nimaTortoise,
 };
 
+/** Lazy-loads a product's photo from the database only when it scrolls near the viewport. */
+function useLazyProductImage(id: string, fallback?: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [src, setSrc] = useState<string | null>(fallback ?? null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let active = true;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          supabase
+            .from("products")
+            .select("image_url")
+            .eq("id", id)
+            .single()
+            .then(({ data }) => {
+              if (!active) return;
+              const url = data?.image_url ?? null;
+              setSrc(url || fallback || null);
+              setLoaded(true);
+            });
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(el);
+    return () => {
+      active = false;
+      io.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  return { ref, src, loaded };
+}
+
+function ProductPhoto({
+  product,
+  onZoom,
+}: {
+  product: Product;
+  onZoom: () => void;
+}) {
+  const { ref, src } = useLazyProductImage(
+    product.id,
+    fallbackImages[product.name],
+  );
+  return (
+    <div className="relative" ref={ref}>
+      {src ? (
+        <button
+          type="button"
+          onClick={onZoom}
+          className="block w-full text-left"
+          aria-label={`View ${product.name} larger`}
+        >
+          <img
+            src={src}
+            alt={`${product.name} — ${product.description}`}
+            loading="lazy"
+            className={`w-full aspect-[3/4] object-cover rounded-xl ring-1 ring-black/5 transition-transform duration-200 hover:scale-[1.03] ${
+              product.in_stock ? "" : "opacity-40"
+            }`}
+          />
+        </button>
+      ) : (
+        <div className="w-full aspect-[3/4] rounded-xl bg-cream/5 ring-1 ring-cream/10" />
+      )}
+      {!product.in_stock && (
+        <span className="absolute top-2 left-2 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] uppercase tracking-wider text-cream/80 ring-1 ring-cream/20">
+          Out of stock
+        </span>
+      )}
+      {src && (
+        <span className="absolute bottom-2 right-2 rounded-full bg-ink/70 px-2 py-0.5 text-[10px] text-sand/90 backdrop-blur-sm pointer-events-none">
+          🔍 Tap to view
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Fetches the full-resolution photo for the zoom modal on demand. */
+function ZoomImage({ product }: { product: Product }) {
+  const [src, setSrc] = useState<string | null>(
+    fallbackImages[product.name] ?? null,
+  );
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("products")
+      .select("image_url")
+      .eq("id", product.id)
+      .single()
+      .then(({ data }) => {
+        if (!active) return;
+        setSrc(data?.image_url || fallbackImages[product.name] || null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [product.id]);
+  return src ? (
+    <img
+      src={src}
+      alt={`${product.name} — ${product.description}`}
+      className="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
+    />
+  ) : (
+    <div className="w-full aspect-[3/4] rounded-xl bg-cream/10" />
+  );
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -91,11 +208,13 @@ function Index() {
     let active = true;
     supabase
       .from("products")
-      .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
+      .select("id,name,description,price_cedis,in_stock,sort_order")
       .order("sort_order", { ascending: true })
       .then(({ data }) => {
         if (!active) return;
-        setProducts((data ?? []) as Product[]);
+        setProducts(
+          (data ?? []).map((p) => ({ ...p, image_url: null }) as Product),
+        );
         setLoading(false);
       });
     return () => {
@@ -206,40 +325,9 @@ function Index() {
         ) : (
           <div className="grid grid-cols-2 gap-4">
             {products.map((p) => {
-              const img = p.image_url || fallbackImages[p.name];
               return (
                 <div key={p.id} className="flex flex-col">
-                  <div className="relative">
-                    {img ? (
-                      <button
-                        type="button"
-                        onClick={() => setZoomed(p)}
-                        className="block w-full text-left"
-                        aria-label={`View ${p.name} larger`}
-                      >
-                        <img
-                          src={img}
-                          alt={`${p.name} — ${p.description}`}
-                          loading="lazy"
-                          className={`w-full aspect-[3/4] object-cover rounded-xl ring-1 ring-black/5 transition-transform duration-200 hover:scale-[1.03] ${
-                            p.in_stock ? "" : "opacity-40"
-                          }`}
-                        />
-                      </button>
-                    ) : (
-                      <div className="w-full aspect-[3/4] rounded-xl bg-cream/5 ring-1 ring-cream/10" />
-                    )}
-                    {!p.in_stock && (
-                      <span className="absolute top-2 left-2 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] uppercase tracking-wider text-cream/80 ring-1 ring-cream/20">
-                        Out of stock
-                      </span>
-                    )}
-                    {img && (
-                      <span className="absolute bottom-2 right-2 rounded-full bg-ink/70 px-2 py-0.5 text-[10px] text-sand/90 backdrop-blur-sm pointer-events-none">
-                        🔍 Tap to view
-                      </span>
-                    )}
-                  </div>
+                  <ProductPhoto product={p} onZoom={() => setZoomed(p)} />
                   <p className="mt-3 font-display text-lg text-sand leading-tight">{p.name}</p>
                   <p className="text-[12px] text-cream/50">{p.description}</p>
                   <p className="mt-1 text-sm text-gold">{cedis(Number(p.price_cedis))}</p>
@@ -365,16 +453,7 @@ function Index() {
             onClick={(e) => e.stopPropagation()}
           >
             {(() => {
-              const zImg = zoomed.image_url || fallbackImages[zoomed.name];
-              return zImg ? (
-                <img
-                  src={zImg}
-                  alt={`${zoomed.name} — ${zoomed.description}`}
-                  className="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
-                />
-              ) : (
-                <div className="w-full aspect-[3/4] rounded-xl bg-cream/10" />
-              );
+              return <ZoomImage product={zoomed} />;
             })()}
           </div>
           <div
