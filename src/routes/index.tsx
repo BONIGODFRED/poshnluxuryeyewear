@@ -453,16 +453,7 @@ function Index() {
             onClick={(e) => e.stopPropagation()}
           >
             {(() => {
-              const zImg = zoomed.image_url || fallbackImages[zoomed.name];
-              return zImg ? (
-                <img
-                  src={zImg}
-                  alt={`${zoomed.name} — ${zoomed.description}`}
-                  className="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
-                />
-              ) : (
-                <div className="w-full aspect-[3/4] rounded-xl bg-cream/10" />
-              );
+              return <ZoomImage product={zoomed} />;
             })()}
           </div>
           <div
