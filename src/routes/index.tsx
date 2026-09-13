@@ -23,6 +23,92 @@ const fallbackImages: Record<string, string> = {
   "Nima Tortoise": nimaTortoise,
 };
 
+/** Lazy-loads a product's photo from the database only when it scrolls near the viewport. */
+function useLazyProductImage(id: string, fallback?: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [src, setSrc] = useState<string | null>(fallback ?? null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let active = true;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          supabase
+            .from("products")
+            .select("image_url")
+            .eq("id", id)
+            .single()
+            .then(({ data }) => {
+              if (!active) return;
+              const url = data?.image_url ?? null;
+              setSrc(url || fallback || null);
+              setLoaded(true);
+            });
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    io.observe(el);
+    return () => {
+      active = false;
+      io.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  return { ref, src, loaded };
+}
+
+function ProductPhoto({
+  product,
+  onZoom,
+}: {
+  product: Product;
+  onZoom: () => void;
+}) {
+  const { ref, src } = useLazyProductImage(
+    product.id,
+    fallbackImages[product.name],
+  );
+  return (
+    <div className="relative" ref={ref}>
+      {src ? (
+        <button
+          type="button"
+          onClick={onZoom}
+          className="block w-full text-left"
+          aria-label={`View ${product.name} larger`}
+        >
+          <img
+            src={src}
+            alt={`${product.name} — ${product.description}`}
+            loading="lazy"
+            className={`w-full aspect-[3/4] object-cover rounded-xl ring-1 ring-black/5 transition-transform duration-200 hover:scale-[1.03] ${
+              product.in_stock ? "" : "opacity-40"
+            }`}
+          />
+        </button>
+      ) : (
+        <div className="w-full aspect-[3/4] rounded-xl bg-cream/5 ring-1 ring-cream/10" />
+      )}
+      {!product.in_stock && (
+        <span className="absolute top-2 left-2 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] uppercase tracking-wider text-cream/80 ring-1 ring-cream/20">
+          Out of stock
+        </span>
+      )}
+      {src && (
+        <span className="absolute bottom-2 right-2 rounded-full bg-ink/70 px-2 py-0.5 text-[10px] text-sand/90 backdrop-blur-sm pointer-events-none">
+          🔍 Tap to view
+        </span>
+      )}
+    </div>
+  );
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
