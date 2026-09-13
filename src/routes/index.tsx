@@ -85,6 +85,7 @@ function Index() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState<string | null>(null);
+  const [zoomed, setZoomed] = useState<Product | null>(null);
 
   useEffect(() => {
     let active = true;
