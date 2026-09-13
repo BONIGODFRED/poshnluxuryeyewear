@@ -294,40 +294,9 @@ function Index() {
         ) : (
           <div className="grid grid-cols-2 gap-4">
             {products.map((p) => {
-              const img = p.image_url || fallbackImages[p.name];
               return (
                 <div key={p.id} className="flex flex-col">
-                  <div className="relative">
-                    {img ? (
-                      <button
-                        type="button"
-                        onClick={() => setZoomed(p)}
-                        className="block w-full text-left"
-                        aria-label={`View ${p.name} larger`}
-                      >
-                        <img
-                          src={img}
-                          alt={`${p.name} — ${p.description}`}
-                          loading="lazy"
-                          className={`w-full aspect-[3/4] object-cover rounded-xl ring-1 ring-black/5 transition-transform duration-200 hover:scale-[1.03] ${
-                            p.in_stock ? "" : "opacity-40"
-                          }`}
-                        />
-                      </button>
-                    ) : (
-                      <div className="w-full aspect-[3/4] rounded-xl bg-cream/5 ring-1 ring-cream/10" />
-                    )}
-                    {!p.in_stock && (
-                      <span className="absolute top-2 left-2 rounded-full bg-ink/85 px-2.5 py-1 text-[10px] uppercase tracking-wider text-cream/80 ring-1 ring-cream/20">
-                        Out of stock
-                      </span>
-                    )}
-                    {img && (
-                      <span className="absolute bottom-2 right-2 rounded-full bg-ink/70 px-2 py-0.5 text-[10px] text-sand/90 backdrop-blur-sm pointer-events-none">
-                        🔍 Tap to view
-                      </span>
-                    )}
-                  </div>
+                  <ProductPhoto product={p} onZoom={() => setZoomed(p)} />
                   <p className="mt-3 font-display text-lg text-sand leading-tight">{p.name}</p>
                   <p className="text-[12px] text-cream/50">{p.description}</p>
                   <p className="mt-1 text-sm text-gold">{cedis(Number(p.price_cedis))}</p>
