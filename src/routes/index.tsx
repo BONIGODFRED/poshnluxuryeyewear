@@ -213,7 +213,7 @@ function Index() {
       .then(({ data }) => {
         if (!active) return;
         setProducts(
-          (data ?? []).map((p) => ({ ...p, image_url: null }) as Product[]),
+          (data ?? []).map((p) => ({ ...p, image_url: null }) as Product),
         );
         setLoading(false);
       });
