@@ -109,6 +109,37 @@ function ProductPhoto({
   );
 }
 
+/** Fetches the full-resolution photo for the zoom modal on demand. */
+function ZoomImage({ product }: { product: Product }) {
+  const [src, setSrc] = useState<string | null>(
+    fallbackImages[product.name] ?? null,
+  );
+  useEffect(() => {
+    let active = true;
+    supabase
+      .from("products")
+      .select("image_url")
+      .eq("id", product.id)
+      .single()
+      .then(({ data }) => {
+        if (!active) return;
+        setSrc(data?.image_url || fallbackImages[product.name] || null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [product.id]);
+  return src ? (
+    <img
+      src={src}
+      alt={`${product.name} — ${product.description}`}
+      className="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
+    />
+  ) : (
+    <div className="w-full aspect-[3/4] rounded-xl bg-cream/10" />
+  );
+}
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
