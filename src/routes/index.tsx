@@ -342,6 +342,74 @@ function Index() {
           </a>
         </div>
       </div>
+
+      {/* PRODUCT ZOOM MODAL */}
+      {zoomed && (
+        <div
+          className="fixed inset-0 z-50 flex flex-col bg-black/80 backdrop-blur-sm"
+          onClick={() => setZoomed(null)}
+        >
+          <div className="flex items-center justify-between px-4 pt-4 pb-2">
+            <span className="font-display text-lg text-sand">{zoomed.name}</span>
+            <button
+              type="button"
+              onClick={() => setZoomed(null)}
+              className="size-9 rounded-full bg-cream/10 text-sand grid place-items-center ring-1 ring-cream/20 text-lg"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+          </div>
+          <div
+            className="flex-1 flex items-center justify-center px-4 pb-4 overflow-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {(() => {
+              const zImg = zoomed.image_url || fallbackImages[zoomed.name];
+              return zImg ? (
+                <img
+                  src={zImg}
+                  alt={`${zoomed.name} — ${zoomed.description}`}
+                  className="max-w-full max-h-full object-contain rounded-xl shadow-2xl"
+                />
+              ) : (
+                <div className="w-full aspect-[3/4] rounded-xl bg-cream/10" />
+              );
+            })()}
+          </div>
+          <div
+            className="px-4 pb-6 pt-3 bg-ink/95 border-t border-cream/10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 mb-3">
+              <div>
+                <p className="font-display text-xl text-sand">{zoomed.name}</p>
+                <p className="text-[13px] text-cream/60 mt-0.5">{zoomed.description}</p>
+              </div>
+              <p className="text-lg text-gold font-medium whitespace-nowrap">
+                {cedis(Number(zoomed.price_cedis))}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={!zoomed.in_stock}
+              onClick={() => {
+                cart.add(zoomed);
+                setAdded(zoomed.id);
+                setTimeout(() => setAdded(null), 1200);
+                setZoomed(null);
+              }}
+              className="w-full h-12 rounded-xl bg-gold text-ink text-sm font-medium disabled:bg-cream/10 disabled:text-cream/40 transition-colors"
+            >
+              {!zoomed.in_stock
+                ? "Unavailable"
+                : added === zoomed.id
+                  ? "Added ✓"
+                  : "Add to bag"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
