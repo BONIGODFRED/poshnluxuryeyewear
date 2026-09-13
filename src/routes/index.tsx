@@ -91,11 +91,13 @@ function Index() {
     let active = true;
     supabase
       .from("products")
-      .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
+      .select("id,name,description,price_cedis,in_stock,sort_order")
       .order("sort_order", { ascending: true })
       .then(({ data }) => {
         if (!active) return;
-        setProducts((data ?? []) as Product[]);
+        setProducts(
+          (data ?? []).map((p) => ({ ...p, image_url: null }) as Product[]),
+        );
         setLoading(false);
       });
     return () => {
