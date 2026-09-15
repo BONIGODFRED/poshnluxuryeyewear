@@ -50,6 +50,45 @@ export type Database = {
         }
         Relationships: []
       }
+      reviews: {
+        Row: {
+          approved: boolean
+          body: string
+          created_at: string
+          first_name: string
+          id: string
+          photo_url: string | null
+          rating: number
+          reviewed_on: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          approved?: boolean
+          body?: string
+          created_at?: string
+          first_name: string
+          id?: string
+          photo_url?: string | null
+          rating?: number
+          reviewed_on?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          approved?: boolean
+          body?: string
+          created_at?: string
+          first_name?: string
+          id?: string
+          photo_url?: string | null
+          rating?: number
+          reviewed_on?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
