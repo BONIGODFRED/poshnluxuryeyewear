@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
+import { Stars } from "@/components/Stars";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, type Product } from "@/lib/cart";
+import { formatReviewDate, REVIEW_COLUMNS, type Review } from "@/lib/reviews";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -48,14 +50,32 @@ function Dashboard() {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
 
   const load = useCallback(async () => {
-    const { data } = await supabase
-      .from("products")
-      .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
-      .order("sort_order", { ascending: true });
+    const [{ data }, { data: reviewData }] = await Promise.all([
+      supabase
+        .from("products")
+        .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("reviews")
+        .select(REVIEW_COLUMNS)
+        .order("created_at", { ascending: false }),
+    ]);
     setProducts((data ?? []) as Product[]);
+    setReviews((reviewData ?? []) as Review[]);
   }, []);
+
+  const setApproved = async (id: string, approved: boolean) => {
+    setReviews((prev) => prev.map((r) => (r.id === id ? { ...r, approved } : r)));
+    await supabase.from("reviews").update({ approved }).eq("id", id);
+  };
+
+  const removeReview = async (id: string) => {
+    setReviews((prev) => prev.filter((r) => r.id !== id));
+    await supabase.from("reviews").delete().eq("id", id);
+  };
 
   useEffect(() => {
     (async () => {
@@ -200,6 +220,73 @@ function Dashboard() {
         </button>
         {message && <p className="text-[12px] text-gold">{message}</p>}
       </form>
+
+      {/* REVIEWS */}
+      <h2 className="font-display text-2xl text-sand mb-4">
+        Customer reviews · {reviews.length}
+      </h2>
+      {reviews.length === 0 ? (
+        <p className="text-sm text-cream/50 mb-10">No reviews yet.</p>
+      ) : (
+        <div className="space-y-4 mb-10">
+          {reviews.map((r) => (
+            <div key={r.id} className="glass rounded-2xl ring-1 ring-black/5 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  {r.photo_url ? (
+                    <img
+                      src={r.photo_url}
+                      alt={r.first_name}
+                      className="size-10 rounded-full object-cover ring-1 ring-cream/15"
+                    />
+                  ) : (
+                    <span className="size-10 rounded-full bg-gold/20 text-gold grid place-items-center font-display text-lg ring-1 ring-gold/25">
+                      {r.first_name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                  <div>
+                    <p className="text-sm font-medium text-sand">{r.first_name}</p>
+                    <p className="text-[11px] text-cream/50">
+                      {formatReviewDate(r.reviewed_on)}
+                    </p>
+                  </div>
+                </div>
+                <span
+                  className={`text-[11px] rounded-full px-2.5 py-1 ring-1 ${
+                    r.approved
+                      ? "bg-emerald/15 text-emerald ring-emerald/25"
+                      : "bg-cream/10 text-cream/60 ring-cream/20"
+                  }`}
+                >
+                  {r.approved ? "Live on site" : "Waiting"}
+                </span>
+              </div>
+              <Stars rating={r.rating} className="text-gold text-base mt-3" />
+              {r.body && <p className="mt-2 text-sm text-cream/70 italic">“{r.body}”</p>}
+              <div className="mt-3 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setApproved(r.id, !r.approved)}
+                  className={`h-10 px-4 rounded-lg text-sm font-medium ring-1 transition-colors ${
+                    r.approved
+                      ? "bg-cream/10 text-cream/60 ring-cream/20"
+                      : "bg-gold/15 text-gold ring-gold/30"
+                  }`}
+                >
+                  {r.approved ? "Hide from site" : "Approve"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeReview(r.id)}
+                  className="text-[12px] text-cream/40 hover:text-red-400"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* PRODUCT LIST */}
       <h2 className="font-display text-2xl text-sand mb-4">Your frames · {products.length}</h2>

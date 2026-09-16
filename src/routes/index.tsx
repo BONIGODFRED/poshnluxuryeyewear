@@ -5,7 +5,7 @@ import ariaNoir from "@/assets/gallery-aria-noir.jpg";
 import koblaGold from "@/assets/gallery-kobla-gold.jpg";
 import makolaSmoked from "@/assets/gallery-makola-smoked.jpg";
 import nimaTortoise from "@/assets/gallery-nima-tortoise.jpg";
-import reviewAma from "@/assets/review-ama.jpg";
+import { Reviews } from "@/components/Reviews";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart, type Product } from "@/lib/cart";
 import {
@@ -350,36 +350,9 @@ function Index() {
         )}
       </section>
 
-      {/* REVIEW */}
-      <section className="px-6 pb-12">
-        <div data-reveal className="rise-on-scroll glass rounded-2xl ring-1 ring-black/5 p-6">
-          <div className="flex gap-1 text-gold text-lg mb-3" aria-label="5.0 out of 5">
-            <span>★</span>
-            <span>★</span>
-            <span>★</span>
-            <span>★</span>
-            <span>★</span>
-          </div>
-          <p className="font-display text-2xl leading-snug text-sand italic">
-            “The first thing I noticed was the fit. These sit like they were made for me — and the
-            gold rim catches the sun all day.”
-          </p>
-          <div className="mt-5 flex items-center gap-3">
-            <img
-              src={reviewAma}
-              alt="Ama D., reviewer"
-              width={40}
-              height={40}
-              loading="lazy"
-              className="size-10 rounded-full object-cover ring-1 ring-black/5"
-            />
-            <div>
-              <p className="text-sm font-medium text-sand">Ama D.</p>
-              <p className="text-[11px] text-cream/50">Local Guide · 1 review</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* REVIEWS */}
+      <Reviews />
+
 
       {/* SOCIALS */}
       <section className="px-6 pb-16">
