@@ -50,14 +50,32 @@ function Dashboard() {
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
 
   const load = useCallback(async () => {
-    const { data } = await supabase
-      .from("products")
-      .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
-      .order("sort_order", { ascending: true });
+    const [{ data }, { data: reviewData }] = await Promise.all([
+      supabase
+        .from("products")
+        .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
+        .order("sort_order", { ascending: true }),
+      supabase
+        .from("reviews")
+        .select(REVIEW_COLUMNS)
+        .order("created_at", { ascending: false }),
+    ]);
     setProducts((data ?? []) as Product[]);
+    setReviews((reviewData ?? []) as Review[]);
   }, []);
+
+  const setApproved = async (id: string, approved: boolean) => {
+    setReviews((prev) => prev.map((r) => (r.id === id ? { ...r, approved } : r)));
+    await supabase.from("reviews").update({ approved }).eq("id", id);
+  };
+
+  const removeReview = async (id: string) => {
+    setReviews((prev) => prev.filter((r) => r.id !== id));
+    await supabase.from("reviews").delete().eq("id", id);
+  };
 
   useEffect(() => {
     (async () => {
