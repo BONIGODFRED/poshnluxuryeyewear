@@ -51,9 +51,11 @@ function Dashboard() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [openOrder, setOpenOrder] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [{ data }, { data: reviewData }] = await Promise.all([
+    const [{ data }, { data: reviewData }, { data: orderData }] = await Promise.all([
       supabase
         .from("products")
         .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
@@ -62,9 +64,14 @@ function Dashboard() {
         .from("reviews")
         .select(REVIEW_COLUMNS)
         .order("created_at", { ascending: false }),
+      supabase
+        .from("orders")
+        .select(ORDER_COLUMNS)
+        .order("created_at", { ascending: false }),
     ]);
     setProducts((data ?? []) as Product[]);
     setReviews((reviewData ?? []) as Review[]);
+    setOrders((orderData ?? []) as unknown as Order[]);
   }, []);
 
   const setApproved = async (id: string, approved: boolean) => {
@@ -75,6 +82,11 @@ function Dashboard() {
   const removeReview = async (id: string) => {
     setReviews((prev) => prev.filter((r) => r.id !== id));
     await supabase.from("reviews").delete().eq("id", id);
+  };
+
+  const setOrderStatus = async (id: string, status: OrderStatus) => {
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+    await supabase.from("orders").update({ status }).eq("id", id);
   };
 
   useEffect(() => {
