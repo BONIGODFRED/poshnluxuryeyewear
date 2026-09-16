@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart } from "@/lib/cart";
 import { WHATSAPP } from "@/lib/shop";
 
@@ -54,6 +55,19 @@ function CartPage() {
     }
     setErrors({});
     const d = parsed.data;
+
+    // Keep a copy of the order in the shop's record book.
+    void supabase.from("orders").insert({
+      customer_name: d.name,
+      customer_phone: d.phone,
+      location: d.location,
+      note: d.note ?? "",
+      items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
+      item_count: count,
+      total_cedis: total,
+      status: "new",
+    });
+
     const items = lines
       .map((l) => `• ${l.name} × ${l.qty} — ${cedis(l.price * l.qty)}`)
       .join("\n");
