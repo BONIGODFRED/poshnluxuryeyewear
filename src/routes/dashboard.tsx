@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
+import { Stars } from "@/components/Stars";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, type Product } from "@/lib/cart";
+import { formatReviewDate, REVIEW_COLUMNS, type Review } from "@/lib/reviews";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
