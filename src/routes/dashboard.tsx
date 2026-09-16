@@ -240,6 +240,127 @@ function Dashboard() {
         {message && <p className="text-[12px] text-gold">{message}</p>}
       </form>
 
+      {/* ORDER RECORD BOOK */}
+      <h2 className="font-display text-2xl text-sand mb-1">Record book · {orders.length}</h2>
+      <p className="text-[12px] text-cream/50 mb-4">
+        Every order sent from the shop, newest first.
+      </p>
+      {orders.length > 0 && (
+        <div className="glass rounded-2xl ring-1 ring-black/5 p-4 mb-4 flex justify-between text-center">
+          <div>
+            <p className="font-display text-2xl text-gold">
+              {orders.filter((o) => o.status === "new").length}
+            </p>
+            <p className="text-[11px] text-cream/50">Awaiting</p>
+          </div>
+          <div>
+            <p className="font-display text-2xl text-emerald">
+              {orders.filter((o) => o.status === "fulfilled").length}
+            </p>
+            <p className="text-[11px] text-cream/50">Fulfilled</p>
+          </div>
+          <div>
+            <p className="font-display text-2xl text-sand">
+              {cedis(
+                orders
+                  .filter((o) => o.status === "fulfilled")
+                  .reduce((sum, o) => sum + Number(o.total_cedis), 0),
+              )}
+            </p>
+            <p className="text-[11px] text-cream/50">Earned</p>
+          </div>
+        </div>
+      )}
+      {orders.length === 0 ? (
+        <p className="text-sm text-cream/50 mb-10">No orders yet.</p>
+      ) : (
+        <div className="space-y-3 mb-10">
+          {orders.map((o) => {
+            const isOpen = openOrder === o.id;
+            return (
+              <div key={o.id} className="glass rounded-2xl ring-1 ring-black/5 p-4">
+                <button
+                  type="button"
+                  onClick={() => setOpenOrder(isOpen ? null : o.id)}
+                  className="w-full text-left"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-sand">
+                        #{o.order_no} · {o.customer_name}
+                      </p>
+                      <p className="text-[11px] text-cream/50">
+                        {formatOrderDate(o.created_at)} · {o.item_count} item
+                        {o.item_count === 1 ? "" : "s"}
+                      </p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <p className="font-display text-xl text-gold">
+                        {cedis(Number(o.total_cedis))}
+                      </p>
+                      <span
+                        className={`text-[11px] rounded-full px-2 py-0.5 ring-1 ${
+                          o.status === "fulfilled"
+                            ? "bg-emerald/15 text-emerald ring-emerald/25"
+                            : o.status === "cancelled"
+                              ? "bg-cream/10 text-cream/50 ring-cream/20"
+                              : "bg-gold/15 text-gold ring-gold/30"
+                        }`}
+                      >
+                        {ORDER_STATUS_LABEL[o.status]}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+
+                {isOpen && (
+                  <div className="mt-3 border-t border-cream/10 pt-3 space-y-1.5">
+                    <p className="text-[12px] text-cream/70">
+                      Phone:{" "}
+                      <a href={`tel:${o.customer_phone}`} className="text-gold">
+                        {o.customer_phone}
+                      </a>
+                    </p>
+                    <p className="text-[12px] text-cream/70">Deliver to: {o.location}</p>
+                    {o.note && <p className="text-[12px] text-cream/70">Note: {o.note}</p>}
+                    <ul className="pt-1 space-y-1">
+                      {(o.items ?? []).map((it, i) => (
+                        <li key={i} className="flex justify-between text-[12px] text-cream/70">
+                          <span>
+                            {it.name} × {it.qty}
+                          </span>
+                          <span className="text-gold">{cedis(it.price * it.qty)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="flex gap-2 pt-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOrderStatus(o.id, o.status === "fulfilled" ? "new" : "fulfilled")
+                        }
+                        className="flex-1 h-10 rounded-lg bg-gold/15 text-gold ring-1 ring-gold/30 text-sm font-medium"
+                      >
+                        {o.status === "fulfilled" ? "Mark as not done" : "Mark fulfilled"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOrderStatus(o.id, o.status === "cancelled" ? "new" : "cancelled")
+                        }
+                        className="h-10 px-4 rounded-lg bg-cream/10 text-cream/60 ring-1 ring-cream/20 text-sm"
+                      >
+                        {o.status === "cancelled" ? "Reopen" : "Cancel"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* REVIEWS */}
       <h2 className="font-display text-2xl text-sand mb-4">
         Customer reviews · {reviews.length}
