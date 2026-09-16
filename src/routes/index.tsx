@@ -5,7 +5,7 @@ import ariaNoir from "@/assets/gallery-aria-noir.jpg";
 import koblaGold from "@/assets/gallery-kobla-gold.jpg";
 import makolaSmoked from "@/assets/gallery-makola-smoked.jpg";
 import nimaTortoise from "@/assets/gallery-nima-tortoise.jpg";
-import reviewAma from "@/assets/review-ama.jpg";
+import { Reviews } from "@/components/Reviews";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart, type Product } from "@/lib/cart";
 import {
