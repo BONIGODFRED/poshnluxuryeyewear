@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
+import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart } from "@/lib/cart";
 import { WHATSAPP } from "@/lib/shop";
 
