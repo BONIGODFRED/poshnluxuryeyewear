@@ -57,16 +57,22 @@ function CartPage() {
     const d = parsed.data;
 
     // Keep a copy of the order in the shop's record book.
-    void supabase.from("orders").insert({
-      customer_name: d.name,
-      customer_phone: d.phone,
-      location: d.location,
-      note: d.note ?? "",
-      items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
-      item_count: count,
-      total_cedis: total,
-      status: "new",
-    });
+    // Must call .then() — the query only runs once it's awaited/then'd.
+    supabase
+      .from("orders")
+      .insert({
+        customer_name: d.name,
+        customer_phone: d.phone,
+        location: d.location,
+        note: d.note ?? "",
+        items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
+        item_count: count,
+        total_cedis: total,
+        status: "new",
+      })
+      .then(({ error }) => {
+        if (error) console.error("Order save failed", error);
+      });
 
     const items = lines
       .map((l) => `• ${l.name} × ${l.qty} — ${cedis(l.price * l.qty)}`)
