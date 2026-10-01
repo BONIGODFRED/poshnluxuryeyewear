@@ -1,0 +1,1 @@
+DELETE FROM public.orders WHERE customer_name = 'QA Tester' AND note = 'e2e check';
