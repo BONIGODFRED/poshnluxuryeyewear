@@ -1,0 +1,1 @@
+DELETE FROM public.orders WHERE customer_name = 'x' AND customer_phone = '1';
