@@ -7,4 +7,6 @@
   - Only approved reviews display publicly
   - Owner can approve/hide/delete reviews from the dashboard
   - Customers can submit a review from the shop page
+- [x] Order record book on the dashboard (verified end to end)
+- [x] Vanessa — AI support helper (multiple conversations, saved in database, verified live)
 - [ ] Waiting on you: the real Facebook page link (current one is a guess)
