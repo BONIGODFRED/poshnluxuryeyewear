@@ -49,8 +49,8 @@ export function createResponsesCall(
       withLovableAiGatewayRunIdHeader(
         result.toUIMessageStreamResponse({
           sendReasoning: false,
-          originalMessages,
-          onFinish,
+          ...(originalMessages ? { originalMessages } : {}),
+          ...(onFinish ? { onFinish } : {}),
         }),
         runIdFetch,
       ),
