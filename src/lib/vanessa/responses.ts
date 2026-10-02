@@ -1,5 +1,5 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { streamText, type ModelMessage } from "ai";
+import { streamText, type ModelMessage, type UIMessage } from "ai";
 
 import {
   createLovableAiGatewayRunIdFetch,
@@ -9,7 +9,7 @@ import {
 
 export function createResponsesCall(
   request: Request,
-  config: { baseURL: string; apiKey: string; model: string; system?: string },
+  config: { baseURL: string; apiKey: string; model: string; system: string },
   messages: ModelMessage[],
 ) {
   const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
@@ -42,12 +42,15 @@ export function createResponsesCall(
   return {
     result,
     runIdFetch,
-    response: (onFinish?: Parameters<typeof result.toUIMessageStreamResponse>[0]["onFinish"], originalMessages?: unknown) =>
+    response: (
+      onFinish?: (args: { responseMessage: UIMessage }) => void | Promise<void>,
+      originalMessages?: UIMessage[],
+    ) =>
       withLovableAiGatewayRunIdHeader(
         result.toUIMessageStreamResponse({
           sendReasoning: false,
-          originalMessages: originalMessages as never,
-          onFinish,
+          ...(originalMessages ? { originalMessages } : {}),
+          ...(onFinish ? { onFinish } : {}),
         }),
         runIdFetch,
       ),

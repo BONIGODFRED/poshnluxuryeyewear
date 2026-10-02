@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import heroImg from "@/assets/hero.jpg";
+import vanessaAvatar from "@/assets/vanessa.png";
 import ariaNoir from "@/assets/gallery-aria-noir.jpg";
 import koblaGold from "@/assets/gallery-kobla-gold.jpg";
 import makolaSmoked from "@/assets/gallery-makola-smoked.jpg";
@@ -377,6 +378,22 @@ function Index() {
           <Link to="/auth">Owner login</Link>
         </div>
       </section>
+
+      {/* VANESSA CHAT BUTTON */}
+      <Link
+        to="/chat"
+        aria-label="Chat with Vanessa, our support assistant"
+        className="fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full bg-primary py-2 pl-2 pr-4 text-primary-foreground shadow-lg ring-1 ring-primary/60 transition-transform hover:scale-105"
+      >
+        <img
+          src={vanessaAvatar}
+          alt=""
+          width={32}
+          height={32}
+          className="h-8 w-8 rounded-full bg-white object-cover"
+        />
+        <span className="text-xs font-semibold">Chat with Vanessa</span>
+      </Link>
 
       {/* STICKY ACTION BAR */}
       <div className="glassbar fixed bottom-0 inset-x-0 z-20 px-4 pt-3 pb-4 border-t border-cream/10">
