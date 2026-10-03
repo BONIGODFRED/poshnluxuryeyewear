@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+type SortKey = "featured" | "newest" | "price-asc" | "price-desc";
 import heroImg from "@/assets/hero.jpg";
 import vanessaAvatar from "@/assets/vanessa.png";
 import ariaNoir from "@/assets/gallery-aria-noir.jpg";
@@ -200,22 +202,35 @@ function Index() {
   const rootRef = useReveal();
   const cart = useCart();
   const status = useShopStatus();
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<(Product & { created_at: string })[]>([]);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState<string | null>(null);
   const [zoomed, setZoomed] = useState<Product | null>(null);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<SortKey>("featured");
+  const [inStockOnly, setInStockOnly] = useState(false);
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = products.filter(
+      (p) => (!q || p.name.toLowerCase().includes(q)) && (!inStockOnly || p.in_stock),
+    );
+    const sorted = [...list];
+    if (sort === "price-asc") sorted.sort((a, b) => Number(a.price_cedis) - Number(b.price_cedis));
+    else if (sort === "price-desc") sorted.sort((a, b) => Number(b.price_cedis) - Number(a.price_cedis));
+    else if (sort === "newest") sorted.sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return sorted;
+  }, [products, query, sort, inStockOnly]);
 
   useEffect(() => {
     let active = true;
     supabase
       .from("products")
-      .select("id,name,description,price_cedis,in_stock,sort_order")
+      .select("id,name,description,price_cedis,in_stock,sort_order,created_at")
       .order("sort_order", { ascending: true })
       .then(({ data }) => {
         if (!active) return;
-        setProducts(
-          (data ?? []).map((p) => ({ ...p, image_url: null }) as Product),
-        );
+        setProducts((data ?? []).map((p) => ({ ...p, image_url: null })));
         setLoading(false);
       });
     return () => {
@@ -311,39 +326,121 @@ function Index() {
       </section>
 
       {/* SHOP */}
-      <section id="shop" className="px-6 pb-12">
-        <div className="mb-5 flex items-end justify-between">
+      <section id="shop" className="px-5 pb-12">
+        <div className="mb-4 flex items-end justify-between">
           <h3 className="font-display text-3xl text-sand">Shop</h3>
           <span className="text-[11px] uppercase tracking-[0.25em] text-cream/40">
-            {products.length} frames
+            {visible.length} of {products.length} frames
           </span>
+        </div>
+
+        <div className="mb-5 space-y-2.5">
+          <div className="relative">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search frames by name"
+              aria-label="Search frames by name"
+              maxLength={60}
+              className="w-full h-12 rounded-xl bg-ink2 ring-1 ring-cream/15 pl-4 pr-10 text-sm text-sand placeholder:text-cream/40 focus:outline-none focus:ring-2 focus:ring-gold/60"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 size-8 grid place-items-center rounded-full text-cream/60"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2.5">
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortKey)}
+              aria-label="Sort frames"
+              className="h-11 min-w-0 rounded-xl bg-ink2 ring-1 ring-cream/15 px-3 text-sm text-sand focus:outline-none focus:ring-2 focus:ring-gold/60"
+            >
+              <option value="featured">Featured</option>
+              <option value="newest">Newest first</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+            </select>
+            <button
+              type="button"
+              aria-pressed={inStockOnly}
+              onClick={() => setInStockOnly((v) => !v)}
+              className={`h-11 shrink-0 rounded-xl px-3.5 text-[13px] font-medium ring-1 transition-colors ${
+                inStockOnly
+                  ? "bg-gold text-ink ring-gold"
+                  : "bg-ink2 text-sand ring-cream/15"
+              }`}
+            >
+              {inStockOnly ? "✓ In stock only" : "In stock only"}
+            </button>
+          </div>
         </div>
 
         {loading ? (
           <p className="text-sm text-cream/50">Loading frames…</p>
         ) : products.length === 0 ? (
           <p className="text-sm text-cream/50">No frames listed yet — check back soon.</p>
+        ) : visible.length === 0 ? (
+          <div className="rounded-xl bg-ink2 ring-1 ring-cream/10 p-5 text-sm text-cream/70">
+            No frames match your search.
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setInStockOnly(false);
+              }}
+              className="ml-2 text-gold underline"
+            >
+              Clear filters
+            </button>
+          </div>
         ) : (
           <div className="grid grid-cols-2 gap-4">
-            {products.map((p) => {
+            {visible.map((p) => {
+              const line = cart.lines.find((l) => l.id === p.id);
               return (
-                <div key={p.id} className="flex flex-col">
+                <div key={p.id} className="flex flex-col min-w-0">
                   <ProductPhoto product={p} onZoom={() => setZoomed(p)} />
                   <p className="mt-3 font-display text-lg text-sand leading-tight">{p.name}</p>
                   <p className="text-[12px] text-cream/50">{p.description}</p>
                   <p className="mt-1 text-sm text-gold">{cedis(Number(p.price_cedis))}</p>
-                  <button
-                    type="button"
-                    disabled={!p.in_stock}
-                    onClick={() => {
-                      cart.add(p);
-                      setAdded(p.id);
-                      setTimeout(() => setAdded(null), 1200);
-                    }}
-                    className="mt-2 h-10 rounded-lg bg-gold text-ink text-sm font-medium disabled:bg-cream/10 disabled:text-cream/40 transition-colors"
-                  >
-                    {!p.in_stock ? "Unavailable" : added === p.id ? "Added ✓" : "Add to bag"}
-                  </button>
+                  {line && p.in_stock ? (
+                    <div className="mt-2 h-10 grid grid-cols-[2.5rem_1fr_2.5rem] items-center rounded-lg ring-1 ring-gold/40 bg-gold/10">
+                      <button
+                        type="button"
+                        aria-label={`Remove one ${p.name}`}
+                        onClick={() => cart.setQty(p.id, line.qty - 1)}
+                        className="h-full text-lg text-gold"
+                      >
+                        −
+                      </button>
+                      <span className="text-center text-sm text-sand">{line.qty} in bag</span>
+                      <button
+                        type="button"
+                        aria-label={`Add another ${p.name}`}
+                        onClick={() => cart.add(p)}
+                        className="h-full text-lg text-gold"
+                      >
+                        +
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={!p.in_stock}
+                      onClick={() => cart.add(p)}
+                      className="mt-2 h-10 rounded-lg bg-gold text-ink text-sm font-medium disabled:bg-cream/10 disabled:text-cream/40 transition-colors"
+                    >
+                      {!p.in_stock ? "Unavailable" : "Add to bag"}
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -379,34 +476,18 @@ function Index() {
         </div>
       </section>
 
-      {/* VANESSA CHAT BUTTON */}
-      <Link
-        to="/chat"
-        aria-label="Chat with Vanessa, our support assistant"
-        className="fixed bottom-24 right-4 z-30 flex items-center gap-2 rounded-full bg-primary py-2 pl-2 pr-4 text-primary-foreground shadow-lg ring-1 ring-primary/60 transition-transform hover:scale-105"
-      >
-        <img
-          src={vanessaAvatar}
-          alt=""
-          width={32}
-          height={32}
-          className="h-8 w-8 rounded-full bg-white object-cover"
-        />
-        <span className="text-xs font-semibold">Chat with Vanessa</span>
-      </Link>
-
-      {/* STICKY ACTION BAR */}
-      <div className="glassbar fixed bottom-0 inset-x-0 z-20 px-4 pt-3 pb-4 border-t border-cream/10">
-        <div className="flex gap-2.5">
+      {/* STICKY ACTION BAR (Vanessa lives inside it so nothing floats over the page) */}
+      <div className="glassbar fixed bottom-0 inset-x-0 z-20 px-3 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-cream/10">
+        <div className="flex gap-2">
           <Link
             to="/cart"
-            className="flex-[1.4] bg-gold text-ink font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-gold transition-colors hover:brightness-95"
+            className="flex-[1.6] min-w-0 bg-gold text-ink font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-gold transition-colors hover:brightness-95 px-2 truncate"
           >
             Bag · {cart.count} {cart.count > 0 && `· ${cedis(cart.total)}`}
           </Link>
           <a
             href={`tel:${PHONE}`}
-            className="flex-1 bg-cream/10 text-sand font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-cream/15 transition-colors hover:bg-cream/15"
+            className="flex-1 min-w-0 bg-cream/10 text-sand font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-cream/15 transition-colors hover:bg-cream/15"
           >
             Call
           </a>
@@ -414,10 +495,23 @@ function Index() {
             href={`https://wa.me/${WHATSAPP}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 bg-cream/10 text-sand font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-cream/15 transition-colors hover:bg-cream/15"
+            className="flex-1 min-w-0 bg-cream/10 text-sand font-medium text-sm h-12 rounded-xl grid place-items-center ring-1 ring-cream/15 transition-colors hover:bg-cream/15"
           >
             WhatsApp
           </a>
+          <Link
+            to="/chat"
+            aria-label="Chat with Vanessa, our support assistant"
+            className="shrink-0 size-12 rounded-xl bg-cream/10 ring-1 ring-gold/40 grid place-items-center"
+          >
+            <img
+              src={vanessaAvatar}
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-full bg-ink object-cover"
+            />
+          </Link>
         </div>
       </div>
 
