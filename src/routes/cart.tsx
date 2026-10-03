@@ -31,9 +31,11 @@ const schema = z.object({
   phone: z
     .string()
     .trim()
-    .min(9, "Please enter a valid phone number")
-    .max(20)
-    .regex(/^[0-9+\-\s()]+$/, "Phone can only contain numbers"),
+    .regex(/^[0-9+\-\s()]+$/, "Phone can only contain numbers")
+    .refine((v) => {
+      const digits = v.replace(/\D/g, "");
+      return digits.length >= 9 && digits.length <= 13;
+    }, "Please enter a valid phone number, e.g. 050 000 0000"),
   location: z.string().trim().min(3, "Please enter your delivery location").max(140),
   note: z.string().trim().max(300).optional(),
 });
@@ -121,70 +123,82 @@ function CartPage() {
         <>
           <div className="space-y-3">
             {lines.map((l) => (
-              <div
-                key={l.id}
-                className="glass rounded-xl ring-1 ring-black/5 p-4 flex items-center gap-3"
-              >
-                <div className="flex-1">
-                  <p className="font-display text-lg text-sand leading-tight">{l.name}</p>
-                  <p className="text-[12px] text-gold">{cedis(l.price)}</p>
+              <div key={l.id} className="glass rounded-xl ring-1 ring-black/5 p-4">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                  <div className="min-w-0">
+                    <p className="font-display text-lg text-sand leading-tight truncate">{l.name}</p>
+                    <p className="text-[12px] text-cream/60">{cedis(l.price)} each</p>
+                  </div>
+                  <p className="font-medium text-gold whitespace-nowrap">{cedis(l.price * l.qty)}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="mt-3 flex items-center justify-between">
+                  <div className="grid grid-cols-[2.75rem_2.5rem_2.75rem] items-center h-11 rounded-xl ring-1 ring-cream/15 bg-cream/5">
+                    <button
+                      aria-label={`Reduce ${l.name}`}
+                      onClick={() => setQty(l.id, l.qty - 1)}
+                      className="h-full text-lg text-sand"
+                    >
+                      −
+                    </button>
+                    <span className="text-center text-sm font-medium" aria-live="polite">{l.qty}</span>
+                    <button
+                      aria-label={`Add another ${l.name}`}
+                      onClick={() => setQty(l.id, l.qty + 1)}
+                      className="h-full text-lg text-sand"
+                    >
+                      +
+                    </button>
+                  </div>
                   <button
-                    aria-label={`Reduce ${l.name}`}
-                    onClick={() => setQty(l.id, l.qty - 1)}
-                    className="size-8 rounded-lg bg-cream/10 ring-1 ring-cream/15 text-sand"
+                    onClick={() => remove(l.id)}
+                    className="h-11 px-3 rounded-xl text-[13px] text-cream/70 ring-1 ring-cream/15 hover:text-gold"
                   >
-                    −
-                  </button>
-                  <span className="w-5 text-center text-sm">{l.qty}</span>
-                  <button
-                    aria-label={`Add another ${l.name}`}
-                    onClick={() => setQty(l.id, l.qty + 1)}
-                    className="size-8 rounded-lg bg-cream/10 ring-1 ring-cream/15 text-sand"
-                  >
-                    +
+                    Remove
                   </button>
                 </div>
-                <button
-                  onClick={() => remove(l.id)}
-                  className="text-[11px] text-cream/40 hover:text-gold"
-                >
-                  Remove
-                </button>
               </div>
             ))}
           </div>
 
           <div className="mt-5 flex items-center justify-between border-t border-cream/10 pt-4">
-            <span className="text-sm text-cream/60">Total ({count} items)</span>
+            <span className="text-sm text-cream/60">Total ({count} {count === 1 ? "item" : "items"})</span>
             <span className="font-display text-2xl text-gold">{cedis(total)}</span>
           </div>
 
-          <h2 className="font-display text-2xl text-sand mt-10 mb-4">Your details</h2>
+          <h2 className="font-display text-2xl text-sand mt-10 mb-1">Your details</h2>
+          <p className="text-[12px] text-cream/55 mb-4">One quick step — then we open WhatsApp for you.</p>
           <div className="space-y-3">
             {(
               [
-                { key: "name", label: "Full name", placeholder: "Ama Darko" },
-                { key: "phone", label: "Phone number", placeholder: "050 000 0000" },
-                { key: "location", label: "Delivery location", placeholder: "Lashibi, Accra" },
-                { key: "note", label: "Note (optional)", placeholder: "Any extra details" },
+                { key: "name", label: "Full name", placeholder: "Ama Darko", auto: "name" },
+                { key: "phone", label: "Phone number", placeholder: "050 000 0000", auto: "tel" },
+                { key: "location", label: "Delivery location", placeholder: "Lashibi, Accra", auto: "street-address" },
+                { key: "note", label: "Note (optional)", placeholder: "Any extra details", auto: "off" },
               ] as const
             ).map((f) => (
               <div key={f.key}>
-                <label className="block text-[11px] uppercase tracking-[0.2em] text-cream/45 mb-1.5">
+                <label htmlFor={`f-${f.key}`} className="block text-[11px] uppercase tracking-[0.2em] text-cream/55 mb-1.5">
                   {f.label}
                 </label>
                 <input
+                  id={`f-${f.key}`}
                   value={form[f.key]}
-                  onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                  onChange={(e) => {
+                    setForm({ ...form, [f.key]: e.target.value });
+                    if (errors[f.key]) setErrors({ ...errors, [f.key]: "" });
+                  }}
                   placeholder={f.placeholder}
-                  maxLength={300}
+                  maxLength={f.key === "phone" ? 20 : f.key === "name" ? 80 : f.key === "location" ? 140 : 300}
                   inputMode={f.key === "phone" ? "tel" : "text"}
-                  className="w-full h-12 rounded-xl bg-cream/8 ring-1 ring-cream/15 px-4 text-sm text-sand placeholder:text-cream/30 focus:outline-none focus:ring-gold/60"
+                  type={f.key === "phone" ? "tel" : "text"}
+                  autoComplete={f.auto}
+                  aria-invalid={!!errors[f.key]}
+                  className={`w-full h-12 rounded-xl bg-cream/8 ring-1 px-4 text-base text-sand placeholder:text-cream/30 focus:outline-none focus:ring-2 focus:ring-gold/60 ${
+                    errors[f.key] ? "ring-destructive" : "ring-cream/15"
+                  }`}
                 />
                 {errors[f.key] && (
-                  <p className="mt-1 text-[11px] text-red-300">{errors[f.key]}</p>
+                  <p className="mt-1 text-[12px] text-destructive">{errors[f.key]}</p>
                 )}
               </div>
             ))}
