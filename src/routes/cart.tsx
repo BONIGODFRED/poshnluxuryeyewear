@@ -67,7 +67,7 @@ function CartPage() {
         customer_phone: d.phone,
         location: d.location,
         note: d.note ?? "",
-        items: lines.map((l) => ({ name: l.name, qty: l.qty, price: l.price })),
+        items: lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })),
         item_count: count,
         total_cedis: total,
         status: "new",

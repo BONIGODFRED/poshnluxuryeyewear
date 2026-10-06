@@ -65,7 +65,7 @@ function Dashboard() {
     const [{ data }, { data: reviewData }, { data: orderData }] = await Promise.all([
       supabase
         .from("products")
-        .select("id,name,description,price_cedis,image_url,in_stock,sort_order")
+        .select("id,name,description,price_cedis,image_url,in_stock,sort_order,stock_qty")
         .order("sort_order", { ascending: true }),
       supabase
         .from("reviews")
@@ -136,9 +136,16 @@ function Dashboard() {
   };
 
   const update = async (id: string, patch: Partial<Product>) => {
-    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+    const local = { ...patch };
+    if (patch.stock_qty !== undefined && patch.stock_qty !== null) local.in_stock = patch.stock_qty > 0;
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, ...local } : p)));
     await supabase.from("products").update(patch).eq("id", id);
   };
+
+  const needsRestock = products.filter((p) => p.stock_qty === 0);
+  const runningLow = products.filter(
+    (p) => typeof p.stock_qty === "number" && p.stock_qty > 0 && p.stock_qty <= 2,
+  );
 
   const remove = async (id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
@@ -188,6 +195,22 @@ function Dashboard() {
           Sign out
         </button>
       </div>
+
+      {(needsRestock.length > 0 || runningLow.length > 0) && (
+        <div className="rounded-2xl ring-1 ring-gold/40 bg-gold/10 p-4 mb-8">
+          <p className="font-display text-xl text-sand mb-1">Time to restock</p>
+          {needsRestock.length > 0 && (
+            <p className="text-[13px] text-cream/80">
+              Sold out: {needsRestock.map((p) => p.name).join(", ")}
+            </p>
+          )}
+          {runningLow.length > 0 && (
+            <p className="text-[13px] text-cream/70 mt-1">
+              Running low: {runningLow.map((p) => `${p.name} (${p.stock_qty} left)`).join(", ")}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* ADD PRODUCT */}
       <form onSubmit={addProduct} className="glass rounded-2xl ring-1 ring-black/5 p-5 mb-10 space-y-3">
@@ -460,6 +483,29 @@ function Dashboard() {
                     className="w-28 h-10 rounded-lg bg-cream/8 ring-1 ring-cream/15 px-3 text-sm text-sand focus:outline-none focus:ring-gold/60"
                   />
                   <span className="text-[12px] text-gold">{cedis(Number(p.price_cedis))}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[12px] text-cream/50">In stock</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    placeholder="—"
+                    value={p.stock_qty ?? ""}
+                    onChange={(e) =>
+                      update(p.id, {
+                        stock_qty: e.target.value === "" ? null : Math.max(0, Math.floor(Number(e.target.value) || 0)),
+                      })
+                    }
+                    className="w-20 h-10 rounded-lg bg-cream/8 ring-1 ring-cream/15 px-3 text-sm text-sand focus:outline-none focus:ring-gold/60"
+                  />
+                  <span className="text-[12px] text-cream/50">
+                    {p.stock_qty === null || p.stock_qty === undefined
+                      ? "not counted"
+                      : p.stock_qty === 0
+                        ? "sold out"
+                        : `pair${p.stock_qty === 1 ? "" : "s"}`}
+                  </span>
                 </div>
               </div>
             </div>

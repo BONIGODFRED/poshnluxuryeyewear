@@ -125,6 +125,7 @@ export type Database = {
           name: string
           price_cedis: number
           sort_order: number
+          stock_qty: number | null
           updated_at: string
         }
         Insert: {
@@ -136,6 +137,7 @@ export type Database = {
           name: string
           price_cedis?: number
           sort_order?: number
+          stock_qty?: number | null
           updated_at?: string
         }
         Update: {
@@ -147,6 +149,7 @@ export type Database = {
           name?: string
           price_cedis?: number
           sort_order?: number
+          stock_qty?: number | null
           updated_at?: string
         }
         Relationships: []

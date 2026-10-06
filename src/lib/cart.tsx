@@ -16,6 +16,7 @@ export type Product = {
   image_url: string | null;
   in_stock: boolean;
   sort_order: number;
+  stock_qty?: number | null;
 };
 
 export type CartLine = {
