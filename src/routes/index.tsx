@@ -202,7 +202,7 @@ function Index() {
   const rootRef = useReveal();
   const cart = useCart();
   const status = useShopStatus();
-  const [products, setProducts] = useState<(Product & { created_at: string })[]>([]);
+  const [products, setProducts] = useState<(Product & { created_at: string; stock_qty: number | null })[]>([]);
   const [loading, setLoading] = useState(true);
   const [added, setAdded] = useState<string | null>(null);
   const [zoomed, setZoomed] = useState<Product | null>(null);
@@ -226,7 +226,7 @@ function Index() {
     let active = true;
     supabase
       .from("products")
-      .select("id,name,description,price_cedis,in_stock,sort_order,created_at")
+      .select("id,name,description,price_cedis,in_stock,sort_order,created_at,stock_qty")
       .order("sort_order", { ascending: true })
       .then(({ data }) => {
         if (!active) return;
@@ -411,6 +411,11 @@ function Index() {
                   <p className="mt-3 font-display text-lg text-sand leading-tight">{p.name}</p>
                   <p className="text-[12px] text-cream/50">{p.description}</p>
                   <p className="mt-1 text-sm text-gold">{cedis(Number(p.price_cedis))}</p>
+                  {p.in_stock && p.stock_qty != null && p.stock_qty > 0 && (
+                    <p className={`text-[11px] mt-0.5 ${p.stock_qty <= 2 ? "text-gold" : "text-cream/60"}`}>
+                      {p.stock_qty <= 2 ? `Only ${p.stock_qty} left` : `${p.stock_qty} in stock`}
+                    </p>
+                  )}
                   {line && p.in_stock ? (
                     <div className="mt-2 h-10 grid grid-cols-[2.5rem_1fr_2.5rem] items-center rounded-lg ring-1 ring-gold/40 bg-gold/10">
                       <button
