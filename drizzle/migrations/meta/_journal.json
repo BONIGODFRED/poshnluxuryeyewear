@@ -8,6 +8,13 @@
       "when": 1791270893444,
       "tag": "0000_product_stock_quantity",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791458069678,
+      "tag": "0001_lock_chat_tables",
+      "breakpoints": true
     }
   ]
 }

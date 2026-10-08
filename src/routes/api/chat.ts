@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { createClient } from "@supabase/supabase-js";
 import { convertToModelMessages, type UIMessage } from "ai";
 
 import { createResponsesCall } from "@/lib/vanessa/responses";
@@ -21,12 +20,9 @@ How to help:
 - If you don't know something (e.g. a specific product's details), suggest calling or messaging 050 804 1316.
 - Keep answers short, warm and helpful. Never invent prices, products or policies.`;
 
-function getSupabase() {
-  return createClient(
-    import.meta.env["VITE_SUPABASE_URL"] as string,
-    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string,
-    { auth: { persistSession: false } },
-  );
+async function getSupabase() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
 }
 
 function messageText(message: UIMessage): string {
@@ -52,7 +48,7 @@ export const Route = createFileRoute("/api/chat")({
           return Response.json({ error: "Missing thread or messages" }, { status: 400 });
         }
 
-        const supabase = getSupabase();
+        const supabase = await getSupabase();
 
         const { data: thread, error: threadError } = await supabase
           .from("chat_threads")
@@ -103,7 +99,7 @@ export const Route = createFileRoute("/api/chat")({
         return call.response(async ({ responseMessage }) => {
           const text = messageText(responseMessage).trim();
           if (!text) return;
-          const { error } = await getSupabase()
+          const { error } = await (await getSupabase())
             .from("chat_messages")
             .insert({ thread_id: threadId, role: "assistant", content: text });
           if (error) {

@@ -1,5 +1,5 @@
-import { supabase } from "@/integrations/supabase/client";
 import type { UIMessage } from "ai";
+import { createThreadFn, deleteThreadFn, listThreadsFn, loadMessagesFn } from "./vanessa.functions";
 
 const VISITOR_KEY = "vanessa_visitor_token";
 
@@ -20,53 +20,41 @@ export interface ChatThread {
 }
 
 export async function listThreads(): Promise<ChatThread[]> {
-  const { data, error } = await supabase
-    .from("chat_threads")
-    .select("id, title, updated_at")
-    .eq("visitor_token", getVisitorToken())
-    .order("updated_at", { ascending: false });
-  if (error) {
+  try {
+    return await listThreadsFn({ data: { visitorToken: getVisitorToken() } });
+  } catch (error) {
     console.error("Failed to load conversations", error);
     return [];
   }
-  return data ?? [];
 }
 
 export async function createThread(): Promise<ChatThread | null> {
-  const { data, error } = await supabase
-    .from("chat_threads")
-    .insert({ visitor_token: getVisitorToken() })
-    .select("id, title, updated_at")
-    .single();
-  if (error) {
+  try {
+    return await createThreadFn({ data: { visitorToken: getVisitorToken() } });
+  } catch (error) {
     console.error("Failed to create conversation", error);
     return null;
   }
-  return data;
 }
 
 export async function deleteThread(threadId: string): Promise<void> {
-  const { error } = await supabase
-    .from("chat_threads")
-    .delete()
-    .eq("id", threadId)
-    .eq("visitor_token", getVisitorToken());
-  if (error) console.error("Failed to delete conversation", error);
+  try {
+    await deleteThreadFn({ data: { visitorToken: getVisitorToken(), threadId } });
+  } catch (error) {
+    console.error("Failed to delete conversation", error);
+  }
 }
 
 export async function loadThreadMessages(threadId: string): Promise<UIMessage[]> {
-  const { data, error } = await supabase
-    .from("chat_messages")
-    .select("id, role, content, created_at")
-    .eq("thread_id", threadId)
-    .order("created_at", { ascending: true });
-  if (error) {
+  try {
+    const rows = await loadMessagesFn({ data: { visitorToken: getVisitorToken(), threadId } });
+    return rows.map((row) => ({
+      id: row.id,
+      role: row.role as UIMessage["role"],
+      parts: [{ type: "text" as const, text: row.content }],
+    }));
+  } catch (error) {
     console.error("Failed to load messages", error);
     return [];
   }
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    role: row.role as UIMessage["role"],
-    parts: [{ type: "text" as const, text: row.content }],
-  }));
 }
