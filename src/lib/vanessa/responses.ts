@@ -1,5 +1,5 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { streamText, type ModelMessage, type UIMessage } from "ai";
+import { isStepCount, streamText, type ModelMessage, type ToolSet, type UIMessage } from "ai";
 
 import {
   createLovableAiGatewayRunIdFetch,
@@ -9,7 +9,7 @@ import {
 
 export function createResponsesCall(
   request: Request,
-  config: { baseURL: string; apiKey: string; model: string; system: string },
+  config: { baseURL: string; apiKey: string; model: string; system: string; tools?: ToolSet },
   messages: ModelMessage[],
 ) {
   const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
@@ -24,6 +24,7 @@ export function createResponsesCall(
     model: provider.responses(config.model),
     system: config.system,
     messages,
+    ...(config.tools ? { tools: config.tools, stopWhen: isStepCount(4) } : {}),
     abortSignal: request.signal,
     providerOptions: {
       openai: {
