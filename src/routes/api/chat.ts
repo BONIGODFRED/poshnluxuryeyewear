@@ -21,12 +21,9 @@ How to help:
 - If you don't know something (e.g. a specific product's details), suggest calling or messaging 050 804 1316.
 - Keep answers short, warm and helpful. Never invent prices, products or policies.`;
 
-function getSupabase() {
-  return createClient(
-    import.meta.env["VITE_SUPABASE_URL"] as string,
-    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string,
-    { auth: { persistSession: false } },
-  );
+async function getSupabase() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
 }
 
 function messageText(message: UIMessage): string {
