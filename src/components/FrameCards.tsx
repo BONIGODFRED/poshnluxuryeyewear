@@ -12,7 +12,7 @@ const FRAMES_RE = /\n?\[\[frames:([0-9a-fA-F,-]+)\]\]/;
 export function splitFrames(text: string): { text: string; ids: string[] } {
   const m = text.match(FRAMES_RE);
   if (!m) return { text, ids: [] };
-  return { text: text.replace(FRAMES_RE, "").trim(), ids: m[1].split(",").filter(Boolean) };
+  return { text: text.replace(FRAMES_RE, "").trim(), ids: (m[1] ?? "").split(",").filter(Boolean) };
 }
 
 function FrameCard({ frame }: { frame: Frame }) {
