@@ -27,6 +27,7 @@ import {
   loadThreadMessages,
   type ChatThread,
 } from "@/lib/vanessa";
+import { FrameCards, splitFrames } from "@/components/FrameCards";
 import vanessaAvatar from "@/assets/vanessa.png";
 
 export const Route = createFileRoute("/chat/$threadId")({
@@ -221,16 +222,33 @@ function ChatWindow({
             />
           ) : (
             messages.map((message) => {
-              const text = message.parts
+              const raw = message.parts
                 .filter((part): part is { type: "text"; text: string } => part.type === "text")
                 .map((part) => part.text)
                 .join("");
-              if (!text) return null;
+              const { text, ids } = splitFrames(raw);
+              const liveFrames = message.parts.flatMap((part) =>
+                part.type === "tool-show_frames" && part.state === "output-available"
+                  ? ((part.output as { frames?: Parameters<typeof FrameCards>[0]["frames"] }).frames ?? [])
+                  : [],
+              );
+              const searching = message.parts.some(
+                (part) => part.type === "tool-show_frames" && part.state !== "output-available",
+              );
+              if (!text && !liveFrames.length && !ids.length && !searching) return null;
               return (
                 <Message key={message.id} from={message.role}>
                   <MessageContent>
                     {message.role === "assistant" ? (
-                      <MessageResponse>{text}</MessageResponse>
+                      <>
+                        {searching && <Shimmer className="text-sm">Looking through our frames…</Shimmer>}
+                        {text && <MessageResponse>{text}</MessageResponse>}
+                        {liveFrames.length > 0 ? (
+                          <FrameCards frames={liveFrames} />
+                        ) : ids.length > 0 ? (
+                          <FrameCards ids={ids} />
+                        ) : null}
+                      </>
                     ) : (
                       <p className="whitespace-pre-wrap">{text}</p>
                     )}
