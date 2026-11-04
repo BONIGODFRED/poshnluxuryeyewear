@@ -4,6 +4,7 @@ import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart } from "@/lib/cart";
 import { WHATSAPP } from "@/lib/shop";
+import { PAY_NAME, PAY_NUMBER } from "@/lib/orders";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -44,6 +45,27 @@ function CartPage() {
   const { lines, total, count, setQty, remove, clear } = useCart();
   const [form, setForm] = useState({ name: "", phone: "", location: "", note: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [pay, setPay] = useState<"" | "delivery" | "now">("");
+  const [shot, setShot] = useState<string | null>(null);
+
+  const onShot = (file: File | undefined) => {
+    if (!file) return;
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+      setShot(c.toDataURL("image/jpeg", 0.8));
+      setErrors((e) => ({ ...e, pay: "" }));
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  };
+
+  const canSend = pay === "delivery" || (pay === "now" && !!shot);
 
   const sendOrder = () => {
     const parsed = schema.safeParse(form);
@@ -52,7 +74,12 @@ function CartPage() {
       parsed.error.issues.forEach((i) => {
         next[String(i.path[0])] = i.message;
       });
+      if (!pay) next.pay = "Please choose how you'll pay";
       setErrors(next);
+      return;
+    }
+    if (!pay || (pay === "now" && !shot)) {
+      setErrors({ pay: !pay ? "Please choose how you'll pay" : "Please upload your payment screenshot" });
       return;
     }
     setErrors({});
@@ -71,6 +98,8 @@ function CartPage() {
         item_count: count,
         total_cedis: total,
         status: "new",
+        payment_method: pay,
+        payment_screenshot: pay === "now" ? shot : null,
       })
       .then(({ error }) => {
         if (error) console.error("Order save failed", error);
@@ -91,6 +120,10 @@ function CartPage() {
       items,
       "",
       `*Total: ${cedis(total)}*`,
+      "",
+      pay === "now"
+        ? `*Payment:* Paid now by mobile money to ${PAY_NUMBER} (${PAY_NAME}). I'm attaching my payment screenshot below 👇`
+        : "*Payment:* Pay on delivery",
     ]
       .filter(Boolean)
       .join("\n");
@@ -204,9 +237,62 @@ function CartPage() {
             ))}
           </div>
 
+          <h2 className="font-display text-2xl text-sand mt-8 mb-3">How would you like to pay?</h2>
+          <div className="space-y-2">
+            {(
+              [
+                { v: "delivery", t: "1. Pay on delivery", s: "Pay when your frames arrive" },
+                { v: "now", t: "2. Pay now (Mobile Money)", s: `Send to ${PAY_NUMBER}` },
+              ] as const
+            ).map((o) => (
+              <button
+                key={o.v}
+                type="button"
+                onClick={() => {
+                  setPay(o.v);
+                  setErrors((e) => ({ ...e, pay: "" }));
+                }}
+                aria-pressed={pay === o.v}
+                className={`w-full text-left rounded-xl p-4 ring-1 ${
+                  pay === o.v ? "ring-2 ring-gold bg-gold/10" : "ring-cream/15 bg-cream/5"
+                }`}
+              >
+                <p className="text-sm font-medium text-sand">{o.t}</p>
+                <p className="text-[12px] text-cream/60">{o.s}</p>
+              </button>
+            ))}
+          </div>
+
+          {pay === "now" && (
+            <div className="mt-4 glass rounded-xl ring-1 ring-black/5 p-4 space-y-3">
+              <p className="text-sm text-sand">
+                Send <span className="font-semibold text-gold">{cedis(total)}</span> to{" "}
+                <span className="font-semibold">{PAY_NUMBER}</span>
+              </p>
+              <p className="text-[12px] text-cream/70">
+                Name that will show: <span className="font-semibold text-sand">{PAY_NAME}</span>
+              </p>
+              <p className="text-[12px] text-cream/60">
+                After paying, take a screenshot and upload it here.
+              </p>
+              <label className="flex h-11 items-center justify-center rounded-xl ring-1 ring-gold/60 text-sm text-gold cursor-pointer">
+                {shot ? "Change screenshot" : "Upload payment screenshot"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => onShot(e.target.files?.[0])}
+                />
+              </label>
+              {shot && <img src={shot} alt="Your payment screenshot" className="max-h-56 rounded-lg mx-auto" />}
+            </div>
+          )}
+          {errors.pay && <p className="mt-2 text-[12px] text-destructive">{errors.pay}</p>}
+
           <button
             onClick={sendOrder}
-            className="mt-6 w-full h-13 py-4 rounded-xl bg-gold text-ink font-medium text-sm"
+            disabled={!canSend}
+            className="mt-6 w-full h-13 py-4 rounded-xl bg-gold text-ink font-medium text-sm disabled:opacity-40"
           >
             Send order on WhatsApp · {cedis(total)}
           </button>

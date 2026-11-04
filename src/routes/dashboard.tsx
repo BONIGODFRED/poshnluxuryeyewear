@@ -346,6 +346,14 @@ function Dashboard() {
                     </p>
                     <p className="text-[12px] text-cream/70">Deliver to: {o.location}</p>
                     {o.note && <p className="text-[12px] text-cream/70">Note: {o.note}</p>}
+                    <p className="text-[12px] text-cream/70">
+                      Payment: {o.payment_method === "now" ? "Paid by mobile money" : "Pay on delivery"}
+                    </p>
+                    {o.payment_screenshot && (
+                      <a href={o.payment_screenshot} target="_blank" rel="noreferrer">
+                        <img src={o.payment_screenshot} alt="Payment screenshot" className="mt-1 max-h-64 rounded-lg ring-1 ring-cream/15" />
+                      </a>
+                    )}
                     <ul className="pt-1 space-y-1">
                       {(o.items ?? []).map((it, i) => (
                         <li key={i} className="flex justify-between text-[12px] text-cream/70">
