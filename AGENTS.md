@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Rules
+
+- Serve spoken audio (the shop welcome greeting) as a recording committed under `src/assets` and synthesized once offline; never synthesize per visitor, because every playback would be billed and slow.
+- Browsers block sound until the visitor touches the page, so audio that should start on arrival must try autoplay and fall back to starting on the first tap, and remember on the device once it has been heard so nobody is interrupted twice.
