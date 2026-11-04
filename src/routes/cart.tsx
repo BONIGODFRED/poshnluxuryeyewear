@@ -74,7 +74,7 @@ function CartPage() {
       parsed.error.issues.forEach((i) => {
         next[String(i.path[0])] = i.message;
       });
-      if (!pay) next.pay = "Please choose how you'll pay";
+      if (!pay) next["pay"] = "Please choose how you'll pay";
       setErrors(next);
       return;
     }
@@ -287,7 +287,7 @@ function CartPage() {
               {shot && <img src={shot} alt="Your payment screenshot" className="max-h-56 rounded-lg mx-auto" />}
             </div>
           )}
-          {errors.pay && <p className="mt-2 text-[12px] text-destructive">{errors.pay}</p>}
+          {errors["pay"] && <p className="mt-2 text-[12px] text-destructive">{errors["pay"]}</p>}
 
           <button
             onClick={sendOrder}
