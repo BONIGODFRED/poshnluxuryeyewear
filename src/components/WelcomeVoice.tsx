@@ -17,8 +17,10 @@ function rememberHeard() {
  * Speaks a short spoken welcome to customers arriving at the shop.
  *
  * The greeting is a recording shipped with the site, so it plays instantly and
- * costs nothing per visitor. Browsers refuse sound before the visitor touches
- * the page, so when autoplay is blocked we start on their first tap instead.
+ * costs nothing per visitor. We wait until the recording is actually ready, then
+ * start it on its own — the visitor never has to press anything. Only when a
+ * browser refuses sound before the first touch do we fall back to starting on
+ * whatever the visitor does next (tap, swipe or scroll).
  */
 export function WelcomeVoice() {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -39,7 +41,10 @@ export function WelcomeVoice() {
 
     setShow(true);
 
+    let cancelled = false;
+
     const finish = () => {
+      if (cancelled) return;
       rememberHeard();
       setPlaying(false);
       setShow(false);
@@ -48,30 +53,58 @@ export function WelcomeVoice() {
     const start = () => {
       audio
         .play()
-        .then(() => setPlaying(true))
+        .then(() => {
+          if (!cancelled) setPlaying(true);
+        })
         .catch(() => {});
     };
 
-    const onFirstTap = () => {
-      document.removeEventListener("pointerdown", onFirstTap);
-      document.removeEventListener("keydown", onFirstTap);
+    // Anything the visitor does next unlocks sound on their phone or laptop.
+    const GESTURES = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"] as const;
+    const unlock = () => {
+      for (const event of GESTURES) document.removeEventListener(event, unlock);
       start();
+    };
+
+    const waitForGesture = () => {
+      for (const event of GESTURES) {
+        document.addEventListener(event, unlock, { passive: true });
+      }
     };
 
     audio.addEventListener("ended", finish);
     audio.addEventListener("error", finish);
 
-    // Try straight away; if the browser is waiting for a touch, wait with it.
-    audio.play().then(() => setPlaying(true)).catch(() => {
-      document.addEventListener("pointerdown", onFirstTap);
-      document.addEventListener("keydown", onFirstTap);
-    });
+    // Start the moment the recording is ready to play, not before.
+    const ready = () => {
+      audio.removeEventListener("canplay", ready);
+      audio.removeEventListener("loadeddata", ready);
+      audio.play().then(() => {
+        if (!cancelled) setPlaying(true);
+      }).catch(() => {
+        // This browser wants a touch first — start on the very next one.
+        waitForGesture();
+      });
+    };
+
+    if (audio.readyState >= 3) {
+      ready();
+    } else {
+      audio.addEventListener("canplay", ready);
+      audio.addEventListener("loadeddata", ready);
+      // Some browsers never fire those for a short clip; try after a beat.
+      window.setTimeout(() => {
+        if (audio.readyState < 3) ready();
+      }, 1200);
+    }
 
     return () => {
+      cancelled = true;
       audio.removeEventListener("ended", finish);
       audio.removeEventListener("error", finish);
-      document.removeEventListener("pointerdown", onFirstTap);
-      document.removeEventListener("keydown", onFirstTap);
+      audio.removeEventListener("canplay", ready);
+      audio.removeEventListener("loadeddata", ready);
+      for (const event of GESTURES) document.removeEventListener(event, unlock);
       audio.pause();
     };
   }, []);
@@ -106,7 +139,7 @@ export function WelcomeVoice() {
 
   return (
     <>
-      <audio ref={audioRef} src={greetingAudio} preload="none" className="hidden" />
+      <audio ref={audioRef} src={greetingAudio} preload="auto" className="hidden" />
       {show && (
         <div className="relative z-30 flex items-center gap-3 bg-primary/10 px-4 py-2.5 ring-1 ring-primary/20">
           <button
