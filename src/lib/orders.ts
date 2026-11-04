@@ -18,10 +18,15 @@ export type Order = {
   total_cedis: number;
   status: OrderStatus;
   created_at: string;
+  payment_method?: string;
+  payment_screenshot?: string | null;
 };
 
 export const ORDER_COLUMNS =
-  "id,order_no,customer_name,customer_phone,location,note,items,item_count,total_cedis,status,created_at";
+  "id,order_no,customer_name,customer_phone,location,note,items,item_count,total_cedis,status,created_at,payment_method,payment_screenshot";
+
+export const PAY_NUMBER = "0508041316";
+export const PAY_NAME = "ADRIAN POKU OBENG";
 
 export function formatOrderDate(iso: string): string {
   const d = new Date(iso);
