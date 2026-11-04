@@ -241,6 +241,8 @@ function Index() {
 
   return (
     <div ref={rootRef} className="bg-ink text-sand font-body min-h-screen pb-28">
+      <WelcomeVoice />
+
       {/* HERO */}
       <section className="relative h-[560px] overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-[#2a1f4d] via-[#1d1539] to-[#120c24]" />
