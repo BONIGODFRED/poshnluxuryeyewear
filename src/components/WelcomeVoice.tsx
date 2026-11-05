@@ -7,7 +7,7 @@ const HEARD_KEY = "poshn_welcome_heard";
 
 function rememberHeard() {
   try {
-    localStorage.setItem(HEARD_KEY, "1");
+    sessionStorage.setItem(HEARD_KEY, "1");
   } catch {
     // Private mode or full storage: the greeting simply replays next visit.
   }
@@ -33,7 +33,7 @@ export function WelcomeVoice() {
 
     let alreadyHeard = false;
     try {
-      alreadyHeard = localStorage.getItem(HEARD_KEY) === "1";
+      alreadyHeard = sessionStorage.getItem(HEARD_KEY) === "1";
     } catch {
       alreadyHeard = false;
     }
@@ -50,20 +50,16 @@ export function WelcomeVoice() {
       setShow(false);
     };
 
-    const start = () => {
+    // Anything the visitor does next unlocks sound on their phone or laptop.
+    const GESTURES = ["pointerdown", "pointerup", "click", "keydown", "touchstart", "touchend"] as const;
+    const unlock = () => {
       audio
         .play()
         .then(() => {
+          for (const event of GESTURES) document.removeEventListener(event, unlock);
           if (!cancelled) setPlaying(true);
         })
         .catch(() => {});
-    };
-
-    // Anything the visitor does next unlocks sound on their phone or laptop.
-    const GESTURES = ["pointerdown", "keydown", "touchstart", "wheel", "scroll"] as const;
-    const unlock = () => {
-      for (const event of GESTURES) document.removeEventListener(event, unlock);
-      start();
     };
 
     const waitForGesture = () => {
