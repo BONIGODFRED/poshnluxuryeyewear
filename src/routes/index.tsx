@@ -351,7 +351,7 @@ function Index() {
             <p className="text-[11px] uppercase tracking-[0.3em] text-emerald mb-1">🎁 Christmas gift ideas</p>
             <h3 className="font-display text-3xl text-sand">Gifts they'll wear all year</h3>
             <p className="text-[13px] text-cream/70 mt-1 mb-4">
-              Hand-picked frames for the season. Ask for free gift wrapping when you order.
+              Hand-picked frames for the season. Tick "gift wrap" in your bag when you order.
             </p>
             <div className="gallery-track">
               {giftPicks.map((p) => (
