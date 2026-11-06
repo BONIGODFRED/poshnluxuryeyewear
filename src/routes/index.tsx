@@ -118,16 +118,6 @@ function ZoomImage({ product }: { product: Product }) {
   const [src, setSrc] = useState<string | null>(
     fallbackImages[product.name] ?? null,
   );
-  // Christmas gift picks: in-stock frames, newest first (uses existing product data only).
-  const giftPicks = useMemo(
-    () =>
-      products
-        .filter((p) => p.in_stock)
-        .sort((a, b) => b.created_at.localeCompare(a.created_at))
-        .slice(0, 8),
-    [products],
-  );
-
   useEffect(() => {
     let active = true;
     supabase
@@ -232,6 +222,16 @@ function Index() {
     else if (sort === "newest") sorted.sort((a, b) => b.created_at.localeCompare(a.created_at));
     return sorted;
   }, [products, query, sort, inStockOnly]);
+
+  // Christmas gift picks: in-stock frames, newest first (uses existing product data only).
+  const giftPicks = useMemo(
+    () =>
+      products
+        .filter((p) => p.in_stock)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .slice(0, 8),
+    [products],
+  );
 
   useEffect(() => {
     let active = true;
