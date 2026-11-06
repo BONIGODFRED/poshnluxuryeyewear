@@ -118,6 +118,16 @@ function ZoomImage({ product }: { product: Product }) {
   const [src, setSrc] = useState<string | null>(
     fallbackImages[product.name] ?? null,
   );
+  // Christmas gift picks: in-stock frames, newest first (uses existing product data only).
+  const giftPicks = useMemo(
+    () =>
+      products
+        .filter((p) => p.in_stock)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .slice(0, 8),
+    [products],
+  );
+
   useEffect(() => {
     let active = true;
     supabase
@@ -147,7 +157,7 @@ function ZoomImage({ product }: { product: Product }) {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Poshnluxury Eyewear — Shop Luxury Sunglasses in Lashibi, Accra" },
+      { title: "Poshnluxury Eyewear — Christmas Gifts & Luxury Sunglasses in Lashibi, Accra" },
       {
         name: "description",
         content:
@@ -243,9 +253,14 @@ function Index() {
     <div ref={rootRef} className="bg-ink text-sand font-body min-h-screen pb-28">
       <WelcomeVoice />
 
+      {/* CHRISTMAS BANNER */}
+      <div className="bg-gold text-ink text-center px-4 py-2.5 text-[13px] font-medium tracking-wide">
+        🎄 Merry Christmas to you our lovely consumer 🎁
+      </div>
+
       {/* HERO */}
       <section className="relative h-[560px] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-[#2a1f4d] via-[#1d1539] to-[#120c24]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-gold via-emerald to-sand" />
         <img
           src={heroImg}
           alt="A confident woman wearing glossy gold-frame designer sunglasses in warm Accra sunlight"
@@ -255,6 +270,7 @@ function Index() {
           fetchPriority="high"
         />
         <div className="hero-fade" />
+        <div className="snowfall" aria-hidden="true" />
         <div className="relative h-full flex flex-col px-6 pt-10 pb-8">
           <div className="flex items-center justify-between">
             <span className="font-display italic text-hero-accent text-xl tracking-wide">Poshnluxury</span>
@@ -327,6 +343,35 @@ function Index() {
           make a plain street corner feel like a fitting room.
         </p>
       </section>
+
+      {/* CHRISTMAS GIFT PICKS */}
+      {giftPicks.length > 0 && (
+        <section className="px-5 pb-12">
+          <div className="rounded-2xl bg-ink2 ring-1 ring-gold/25 p-5">
+            <p className="text-[11px] uppercase tracking-[0.3em] text-emerald mb-1">🎁 Christmas gift ideas</p>
+            <h3 className="font-display text-3xl text-sand">Gifts they'll wear all year</h3>
+            <p className="text-[13px] text-cream/70 mt-1 mb-4">
+              Hand-picked frames for the season. Ask for free gift wrapping when you order.
+            </p>
+            <div className="gallery-track">
+              {giftPicks.map((p) => (
+                <div key={p.id} className="snap-start-item shrink-0 w-40 flex flex-col">
+                  <ProductPhoto product={p} onZoom={() => setZoomed(p)} />
+                  <p className="mt-2 font-display text-base text-sand leading-tight truncate">{p.name}</p>
+                  <p className="text-sm text-gold">{cedis(Number(p.price_cedis))}</p>
+                  <button
+                    type="button"
+                    onClick={() => cart.add(p)}
+                    className="mt-2 h-9 rounded-lg bg-emerald text-ink text-[13px] font-medium"
+                  >
+                    🎁 Add gift
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* SHOP */}
       <section id="shop" className="px-5 pb-12">

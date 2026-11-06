@@ -47,6 +47,7 @@ function CartPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pay, setPay] = useState<"" | "delivery" | "now">("");
   const [shot, setShot] = useState<string | null>(null);
+  const [giftWrap, setGiftWrap] = useState(false);
 
   const onShot = (file: File | undefined) => {
     if (!file) return;
@@ -93,7 +94,7 @@ function CartPage() {
         customer_name: d.name,
         customer_phone: d.phone,
         location: d.location,
-        note: d.note ?? "",
+        note: [giftWrap ? "🎁 Gift wrap please" : "", d.note ?? ""].filter(Boolean).join(" — "),
         items: lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })),
         item_count: count,
         total_cedis: total,
@@ -114,6 +115,7 @@ function CartPage() {
       `*Name:* ${d.name}`,
       `*Phone:* ${d.phone}`,
       `*Location:* ${d.location}`,
+      giftWrap ? "*🎁 Gift wrap:* Yes please" : "",
       d.note ? `*Note:* ${d.note}` : "",
       "",
       `*Items (${count}):*`,
@@ -236,6 +238,16 @@ function CartPage() {
               </div>
             ))}
           </div>
+
+          <label className="mt-4 flex items-center gap-3 rounded-xl bg-gold/10 ring-1 ring-gold/30 px-4 h-12 text-sm text-sand cursor-pointer">
+            <input
+              type="checkbox"
+              checked={giftWrap}
+              onChange={(e) => setGiftWrap(e.target.checked)}
+              className="size-5 accent-gold"
+            />
+            🎁 Wrap it as a Christmas gift
+          </label>
 
           <h2 className="font-display text-2xl text-sand mt-8 mb-3">How would you like to pay?</h2>
           <div className="space-y-2">
