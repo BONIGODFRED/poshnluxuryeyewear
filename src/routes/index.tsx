@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type SortKey = "featured" | "newest" | "price-asc" | "price-desc";
-import heroImg from "@/assets/hero.jpg";
-import vanessaAvatar from "@/assets/vanessa.png";
+import heroImg from "@/assets/hero-christmas.jpg";
+import vanessaAvatar from "@/assets/vanessa-christmas.png";
 import ariaNoir from "@/assets/gallery-aria-noir.jpg";
 import koblaGold from "@/assets/gallery-kobla-gold.jpg";
 import makolaSmoked from "@/assets/gallery-makola-smoked.jpg";

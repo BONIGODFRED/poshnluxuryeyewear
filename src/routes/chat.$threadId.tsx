@@ -28,7 +28,7 @@ import {
   type ChatThread,
 } from "@/lib/vanessa";
 import { FrameCards, splitFrames } from "@/components/FrameCards";
-import vanessaAvatar from "@/assets/vanessa.png";
+import vanessaAvatar from "@/assets/vanessa-christmas.png";
 
 export const Route = createFileRoute("/chat/$threadId")({
   component: ChatThreadPage,
