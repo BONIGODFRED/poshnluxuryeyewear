@@ -49,6 +49,7 @@
   --color-hero-text: var(--hero-text);
   --color-hero-accent: var(--hero-accent);
   --color-emerald: var(--emerald);
+  --color-xmas-gold: var(--xmas-gold);
 
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-body: "Jost", system-ui, sans-serif;
@@ -58,15 +59,17 @@
   --radius: 0.75rem;
 
   /* White & Violet — clean light luxury */
-  --ink: oklch(0.995 0.004 285);
-  --ink2: oklch(0.965 0.014 285);
-  --sand: oklch(0.23 0.035 285);
-  --gold: oklch(0.55 0.23 295);
-  --cream: oklch(0.40 0.03 285);
-  --emerald: oklch(0.62 0.17 150);
+  /* Christmas season: snow white, cherry red, evergreen, gold */
+  --ink: oklch(0.99 0.006 80);
+  --ink2: oklch(0.96 0.02 25);
+  --sand: oklch(0.25 0.06 155);
+  --gold: oklch(0.52 0.2 25);
+  --cream: oklch(0.38 0.05 155);
+  --emerald: oklch(0.5 0.13 155);
+  --xmas-gold: oklch(0.8 0.14 85);
 
-  --hero-text: oklch(0.97 0.008 285);
-  --hero-accent: oklch(0.78 0.14 295);
+  --hero-text: oklch(0.98 0.01 80);
+  --hero-accent: oklch(0.84 0.14 85);
 
   --background: var(--ink);
   --foreground: var(--sand);
@@ -124,9 +127,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    oklch(0.16 0.03 285 / 0.45) 0%,
-    oklch(0.16 0.03 285 / 0.65) 45%,
-    oklch(0.995 0.004 285 / 0.98) 100%
+    oklch(0.18 0.05 25 / 0.35) 0%,
+    oklch(0.18 0.05 25 / 0.6) 45%,
+    oklch(0.99 0.006 80 / 0.98) 100%
   );
 }
 
@@ -164,3 +167,18 @@
     transform: translateY(0);
   }
 }
+
+/* Falling snow for the Christmas season */
+@utility snowfall {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, oklch(1 0 0 / 0.9), transparent),
+    radial-gradient(3px 3px at 80px 120px, oklch(1 0 0 / 0.8), transparent),
+    radial-gradient(2px 2px at 150px 60px, oklch(1 0 0 / 0.9), transparent),
+    radial-gradient(3px 3px at 200px 180px, oklch(1 0 0 / 0.7), transparent);
+  background-size: 240px 240px;
+  animation: snow 12s linear infinite;
+}
+@keyframes snow { from { background-position: 0 0; } to { background-position: 40px 240px; } }
