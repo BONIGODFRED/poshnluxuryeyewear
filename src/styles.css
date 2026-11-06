@@ -182,3 +182,79 @@
   animation: snow 12s linear infinite;
 }
 @keyframes snow { from { background-position: 0 0; } to { background-position: 40px 240px; } }
+
+/* Site-wide snowflakes */
+@utility snowflake {
+  position: absolute;
+  top: -10px;
+  border-radius: 9999px;
+  background: oklch(1 0 0);
+  box-shadow: 0 0 4px oklch(0.7 0.02 240 / 0.8);
+  animation-name: flake-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes flake-fall {
+  from { transform: translate(0, -10px); }
+  to { transform: translate(var(--drift), 105vh); }
+}
+
+/* Santa's sleigh crossing the screen */
+@utility sleigh-run {
+  position: absolute;
+  top: 90px;
+  left: 0;
+  animation: sleigh-fly 18s linear infinite;
+}
+@keyframes sleigh-fly {
+  0% { transform: translateX(-300px) translateY(0); }
+  25% { transform: translateX(calc(50vw - 130px)) translateY(-20px); }
+  50% { transform: translateX(calc(100vw + 40px)) translateY(10px); }
+  100% { transform: translateX(calc(100vw + 40px)) translateY(10px); }
+}
+@utility gift-drop {
+  position: absolute;
+  left: 40px;
+  top: 30px;
+  font-size: 20px;
+  opacity: 0;
+  animation: gift-fall 3.6s ease-in infinite;
+}
+@keyframes gift-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  45% { opacity: 1; transform: translate(-30px, 320px) rotate(160deg); }
+  50%, 100% { opacity: 0; transform: translate(-30px, 360px) rotate(180deg); }
+}
+
+/* Candy-cane frame around product photos */
+@utility candy-frame {
+  padding: 4px;
+  border-radius: 14px;
+  background: repeating-linear-gradient(45deg, var(--gold) 0 8px, oklch(1 0 0) 8px 16px);
+}
+
+/* Snow piling up on products, then melting, on a loop */
+@utility snow-pile {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: -6px;
+  height: 18px;
+  border-radius: 9999px 9999px 40% 40%;
+  background: oklch(1 0 0);
+  box-shadow: 0 2px 6px oklch(0.6 0.02 240 / 0.4);
+  transform-origin: bottom;
+  pointer-events: none;
+  animation: pile-melt 14s ease-in-out infinite;
+}
+@keyframes pile-melt {
+  0% { transform: scaleY(0); opacity: 0; }
+  50% { transform: scaleY(1); opacity: 1; }
+  75% { transform: scaleY(1); opacity: 1; }
+  92% { transform: scaleY(0.2); opacity: 0.3; }
+  100% { transform: scaleY(0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake, .sleigh-run, .gift-drop, .snow-pile { animation: none; display: none; }
+}

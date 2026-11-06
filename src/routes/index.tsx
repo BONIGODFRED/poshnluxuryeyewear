@@ -10,6 +10,7 @@ import makolaSmoked from "@/assets/gallery-makola-smoked.jpg";
 import nimaTortoise from "@/assets/gallery-nima-tortoise.jpg";
 import { Reviews } from "@/components/Reviews";
 import { WelcomeVoice } from "@/components/WelcomeVoice";
+import { ChristmasCountdown, ChristmasEffects } from "@/components/ChristmasEffects";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart, type Product } from "@/lib/cart";
 import {
@@ -79,7 +80,9 @@ function ProductPhoto({
     fallbackImages[product.name],
   );
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative candy-frame" ref={ref}>
+      <span className="snow-pile z-[1]" />
+      <span className="absolute -bottom-1 -right-1 z-[2] text-2xl drop-shadow pointer-events-none" aria-hidden="true">🎄</span>
       {src ? (
         <button
           type="button"
@@ -252,6 +255,7 @@ function Index() {
   return (
     <div ref={rootRef} className="bg-ink text-sand font-body min-h-screen pb-28">
       <WelcomeVoice />
+      <ChristmasEffects />
 
       {/* CHRISTMAS BANNER */}
       <div className="bg-gold text-ink text-center px-4 py-2.5 text-[13px] font-medium tracking-wide">
@@ -327,6 +331,8 @@ function Index() {
           </a>
         </div>
       </div>
+
+      <ChristmasCountdown />
 
       {/* ABOUT */}
       <section className="px-6 pt-16 pb-10">
