@@ -11,6 +11,8 @@
 
 ## Rules
 
+- Apply owner-selected featured product ordering by stable product IDs in the storefront only; preserve catalogue order elsewhere and customer-selected sort modes.
+
 - Centralize the Accra seasonal date rule in `src/lib/christmas.ts` and share presentation state through `ChristmasSeasonProvider`; the shop, cart, theme and Vanessa must switch together without a scheduled backend job.
 
 - Serve spoken audio (the shop welcome greeting) as a recording committed under `src/assets` and synthesized once offline; never synthesize per visitor, because every playback would be billed and slow.
