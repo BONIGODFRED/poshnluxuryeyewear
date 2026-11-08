@@ -28,13 +28,16 @@ import {
   type ChatThread,
 } from "@/lib/vanessa";
 import { FrameCards, splitFrames } from "@/components/FrameCards";
-import vanessaAvatar from "@/assets/vanessa-christmas.png";
+import vanessaAvatar from "@/assets/vanessa.png";
+import christmasVanessa from "@/assets/vanessa-christmas.png";
+import { useChristmasSeason } from "@/components/ChristmasSeason";
 
 export const Route = createFileRoute("/chat/$threadId")({
   component: ChatThreadPage,
 });
 
 function ChatThreadPage() {
+  const christmas = useChristmasSeason();
   const { threadId } = Route.useParams();
   const navigate = useNavigate();
   const [threads, setThreads] = useState<ChatThread[]>([]);
@@ -78,7 +81,7 @@ function ChatThreadPage() {
           <ArrowLeft className="h-4 w-4" />
         </Link>
         <img
-          src={vanessaAvatar}
+          src={christmas ? christmasVanessa : vanessaAvatar}
           alt="Vanessa"
           width={40}
           height={40}
@@ -166,6 +169,7 @@ function ChatWindow({
   initialMessages: Awaited<ReturnType<typeof loadThreadMessages>>;
   onFinish: () => void;
 }) {
+  const christmas = useChristmasSeason();
   const transport = useMemo(
     () =>
       new DefaultChatTransport({
@@ -210,7 +214,7 @@ function ChatWindow({
             <ConversationEmptyState
               icon={
                 <img
-                  src={vanessaAvatar}
+                  src={christmas ? christmasVanessa : vanessaAvatar}
                   alt="Vanessa"
                   width={72}
                   height={72}

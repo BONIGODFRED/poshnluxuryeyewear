@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart } from "@/lib/cart";
 import { WHATSAPP } from "@/lib/shop";
 import { PAY_NAME, PAY_NUMBER } from "@/lib/orders";
+import { useChristmasSeason } from "@/components/ChristmasSeason";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -42,6 +43,7 @@ const schema = z.object({
 });
 
 function CartPage() {
+  const christmas = useChristmasSeason();
   const { lines, total, count, setQty, remove, clear } = useCart();
   const [form, setForm] = useState({ name: "", phone: "", location: "", note: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -94,7 +96,7 @@ function CartPage() {
         customer_name: d.name,
         customer_phone: d.phone,
         location: d.location,
-        note: [giftWrap ? "🎁 Gift wrap please" : "", d.note ?? ""].filter(Boolean).join(" — "),
+        note: [christmas && giftWrap ? "🎁 Gift wrap please" : "", d.note ?? ""].filter(Boolean).join(" — "),
         items: lines.map((l) => ({ id: l.id, name: l.name, qty: l.qty, price: l.price })),
         item_count: count,
         total_cedis: total,
@@ -115,7 +117,7 @@ function CartPage() {
       `*Name:* ${d.name}`,
       `*Phone:* ${d.phone}`,
       `*Location:* ${d.location}`,
-      giftWrap ? "*🎁 Gift wrap:* Yes please" : "",
+      christmas && giftWrap ? "*🎁 Gift wrap:* Yes please" : "",
       d.note ? `*Note:* ${d.note}` : "",
       "",
       `*Items (${count}):*`,
@@ -239,7 +241,7 @@ function CartPage() {
             ))}
           </div>
 
-          <label className="mt-4 flex items-center gap-3 rounded-xl bg-gold/10 ring-1 ring-gold/30 px-4 h-12 text-sm text-sand cursor-pointer">
+          {christmas && <label className="mt-4 flex items-center gap-3 rounded-xl bg-gold/10 ring-1 ring-gold/30 px-4 h-12 text-sm text-sand cursor-pointer">
             <input
               type="checkbox"
               checked={giftWrap}
@@ -247,7 +249,7 @@ function CartPage() {
               className="size-5 accent-gold"
             />
             🎁 Wrap it as a Christmas gift
-          </label>
+          </label>}
 
           <h2 className="font-display text-2xl text-sand mt-8 mb-3">How would you like to pay?</h2>
           <div className="space-y-2">

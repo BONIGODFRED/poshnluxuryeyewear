@@ -60,16 +60,18 @@
 
   /* White & Violet — clean light luxury */
   /* Christmas season: snow white, cherry red, evergreen, gold */
-  --ink: oklch(0.99 0.006 80);
-  --ink2: oklch(0.96 0.02 25);
-  --sand: oklch(0.25 0.06 155);
-  --gold: oklch(0.52 0.2 25);
-  --cream: oklch(0.38 0.05 155);
+  --ink: oklch(0.99 0.006 285);
+  --ink2: oklch(0.96 0.012 285);
+  --sand: oklch(0.23 0.04 285);
+  --gold: oklch(0.55 0.22 295);
+  --cream: oklch(0.4 0.04 285);
   --emerald: oklch(0.5 0.13 155);
   --xmas-gold: oklch(0.8 0.14 85);
 
+  --hero-shade: oklch(0.18 0.05 285);
+  --hero-base: var(--ink);
   --hero-text: oklch(0.98 0.01 80);
-  --hero-accent: oklch(0.84 0.14 85);
+  --hero-accent: oklch(0.84 0.1 295);
 
   --background: var(--ink);
   --foreground: var(--sand);
@@ -90,6 +92,16 @@
   --border: oklch(0.23 0.04 285 / 12%);
   --input: oklch(0.23 0.04 285 / 14%);
   --ring: var(--gold);
+}
+
+.christmas-season {
+  --ink: oklch(0.99 0.006 80);
+  --ink2: oklch(0.96 0.02 25);
+  --sand: oklch(0.25 0.06 155);
+  --gold: oklch(0.52 0.2 25);
+  --cream: oklch(0.38 0.05 155);
+  --hero-accent: oklch(0.84 0.14 85);
+  --hero-shade: oklch(0.18 0.05 25);
 }
 
 .dark {
@@ -127,9 +139,9 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    oklch(0.18 0.05 25 / 0.35) 0%,
-    oklch(0.18 0.05 25 / 0.6) 45%,
-    oklch(0.99 0.006 80 / 0.98) 100%
+    color-mix(in oklch, var(--hero-shade) 35%, transparent) 0%,
+    color-mix(in oklch, var(--hero-shade) 60%, transparent) 45%,
+    color-mix(in oklch, var(--hero-base) 98%, transparent) 100%
   );
 }
 
