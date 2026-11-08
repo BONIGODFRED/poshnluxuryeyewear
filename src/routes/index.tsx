@@ -199,7 +199,7 @@ function useReveal() {
 }
 
 function useShopStatus() {
-  const [status, setStatus] = useState(() => getShopStatus());
+  const [status, setStatus] = useState({ open: false, label: "Opening hours" });
   useEffect(() => {
     setStatus(getShopStatus());
     const id = setInterval(() => setStatus(getShopStatus()), 60_000);

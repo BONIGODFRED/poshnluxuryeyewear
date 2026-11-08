@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Restore original shop and keep countdown; automatically restore Christmas decorations December 1; verify both dates.
+- [x] Restore original shop and keep countdown; automatically restore Christmas decorations December 1; verify both dates.
 
 - [x] Display all products on the shop page (fix slow load caused by base64 photos in DB)
 - [x] Reviews / testimonials system

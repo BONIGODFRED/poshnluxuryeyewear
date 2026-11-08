@@ -33,6 +33,14 @@ import christmasVanessa from "@/assets/vanessa-christmas.png";
 import { useChristmasSeason } from "@/components/ChristmasSeason";
 
 export const Route = createFileRoute("/chat/$threadId")({
+  head: () => ({ meta: [
+    { title: "Your Vanessa Conversation — Poshnluxury Eyewear" },
+    { name: "description", content: "Talk with Vanessa about Poshnluxury sunglasses, prices and ordering." },
+    { property: "og:title", content: "Your Vanessa Conversation — Poshnluxury Eyewear" },
+    { property: "og:description", content: "Personal shopping help from Vanessa at Poshnluxury Eyewear." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ChatThreadPage,
 });
 

@@ -4,6 +4,14 @@ import { useEffect, useRef } from "react";
 import { createThread } from "@/lib/vanessa";
 
 export const Route = createFileRoute("/chat/")({
+  head: () => ({ meta: [
+    { title: "Chat with Vanessa — Poshnluxury Eyewear" },
+    { name: "description", content: "Start a conversation with Vanessa about Poshnluxury frames and orders." },
+    { property: "og:title", content: "Chat with Vanessa — Poshnluxury Eyewear" },
+    { property: "og:description", content: "Get help choosing frames and placing your Poshnluxury order." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: ChatIndex,
 });
 

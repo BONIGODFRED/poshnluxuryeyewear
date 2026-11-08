@@ -17,6 +17,10 @@ export const Route = createFileRoute("/dashboard")({
     meta: [
       { title: "Owner Dashboard — Poshnluxury Eyewear" },
       { name: "description", content: "Manage Poshnluxury Eyewear products, prices and stock." },
+      { property: "og:title", content: "Owner Dashboard — Poshnluxury Eyewear" },
+      { property: "og:description", content: "Manage Poshnluxury Eyewear products, prices and stock." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
