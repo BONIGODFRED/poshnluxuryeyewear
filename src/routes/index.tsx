@@ -16,6 +16,7 @@ import { WelcomeVoice } from "@/components/WelcomeVoice";
 import { ChristmasCountdown, ChristmasEffects } from "@/components/ChristmasEffects";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart, type Product } from "@/lib/cart";
+import { orderFeaturedProducts } from "@/lib/product-order";
 import {
   DIRECTIONS_URL,
   getShopStatus,
@@ -226,7 +227,7 @@ function Index() {
     const list = products.filter(
       (p) => (!q || p.name.toLowerCase().includes(q)) && (!inStockOnly || p.in_stock),
     );
-    const sorted = [...list];
+    const sorted = sort === "featured" ? orderFeaturedProducts(list) : [...list];
     if (sort === "price-asc") sorted.sort((a, b) => Number(a.price_cedis) - Number(b.price_cedis));
     else if (sort === "price-desc") sorted.sort((a, b) => Number(b.price_cedis) - Number(a.price_cedis));
     else if (sort === "newest") sorted.sort((a, b) => b.created_at.localeCompare(a.created_at));
