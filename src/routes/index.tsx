@@ -2,8 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type SortKey = "featured" | "newest" | "price-asc" | "price-desc";
-import heroImg from "@/assets/hero-christmas.jpg";
-import vanessaAvatar from "@/assets/vanessa-christmas.png";
+import heroImg from "@/assets/hero.jpg";
+import christmasHero from "@/assets/hero-christmas.jpg";
+import vanessaAvatar from "@/assets/vanessa.png";
+import christmasVanessa from "@/assets/vanessa-christmas.png";
+import { useChristmasSeason } from "@/components/ChristmasSeason";
 import ariaNoir from "@/assets/gallery-aria-noir.jpg";
 import koblaGold from "@/assets/gallery-kobla-gold.jpg";
 import makolaSmoked from "@/assets/gallery-makola-smoked.jpg";
@@ -75,14 +78,17 @@ function ProductPhoto({
   product: Product;
   onZoom: () => void;
 }) {
+  const christmas = useChristmasSeason();
   const { ref, src } = useLazyProductImage(
     product.id,
     fallbackImages[product.name],
   );
   return (
-    <div className="relative candy-frame" ref={ref}>
-      <span className="snow-pile z-[1]" />
-      <span className="absolute -bottom-1 -right-1 z-[2] text-2xl drop-shadow pointer-events-none" aria-hidden="true">🎄</span>
+    <div className={`relative ${christmas ? "candy-frame" : ""}`} ref={ref}>
+      {christmas && <>
+        <span className="snow-pile z-[1]" />
+        <span className="absolute -bottom-1 -right-1 z-[2] text-2xl drop-shadow pointer-events-none" aria-hidden="true">🎄</span>
+      </>}
       {src ? (
         <button
           type="button"
@@ -150,7 +156,7 @@ function ZoomImage({ product }: { product: Product }) {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Poshnluxury Eyewear — Christmas Gifts & Luxury Sunglasses in Lashibi, Accra" },
+      { title: "Poshnluxury Eyewear — Luxury Sunglasses in Lashibi, Accra" },
       {
         name: "description",
         content:
@@ -193,7 +199,7 @@ function useReveal() {
 }
 
 function useShopStatus() {
-  const [status, setStatus] = useState(() => getShopStatus());
+  const [status, setStatus] = useState({ open: false, label: "Opening hours" });
   useEffect(() => {
     setStatus(getShopStatus());
     const id = setInterval(() => setStatus(getShopStatus()), 60_000);
@@ -203,6 +209,7 @@ function useShopStatus() {
 }
 
 function Index() {
+  const christmas = useChristmasSeason();
   const rootRef = useReveal();
   const cart = useCart();
   const status = useShopStatus();
@@ -255,18 +262,18 @@ function Index() {
   return (
     <div ref={rootRef} className="bg-ink text-sand font-body min-h-screen pb-28">
       <WelcomeVoice />
-      <ChristmasEffects />
+      {christmas && <ChristmasEffects />}
 
       {/* CHRISTMAS BANNER */}
-      <div className="bg-gold text-ink text-center px-4 py-2.5 text-[13px] font-medium tracking-wide">
+      {christmas && <div className="bg-gold text-ink text-center px-4 py-2.5 text-[13px] font-medium tracking-wide">
         🎄 Merry Christmas to you our lovely consumer 🎁
-      </div>
+      </div>}
 
       {/* HERO */}
       <section className="relative h-[560px] overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-gold via-emerald to-sand" />
         <img
-          src={heroImg}
+          src={christmas ? christmasHero : heroImg}
           alt="A confident woman wearing glossy gold-frame designer sunglasses in warm Accra sunlight"
           width={1080}
           height={1600}
@@ -274,7 +281,7 @@ function Index() {
           fetchPriority="high"
         />
         <div className="hero-fade" />
-        <div className="snowfall" aria-hidden="true" />
+        {christmas && <div className="snowfall" aria-hidden="true" />}
         <div className="relative h-full flex flex-col px-6 pt-10 pb-8">
           <div className="flex items-center justify-between">
             <span className="font-display italic text-hero-accent text-xl tracking-wide">Poshnluxury</span>
@@ -351,7 +358,7 @@ function Index() {
       </section>
 
       {/* CHRISTMAS GIFT PICKS */}
-      {giftPicks.length > 0 && (
+      {christmas && giftPicks.length > 0 && (
         <section className="px-5 pb-12">
           <div className="rounded-2xl bg-ink2 ring-1 ring-gold/25 p-5">
             <p className="text-[11px] uppercase tracking-[0.3em] text-emerald mb-1">🎁 Christmas gift ideas</p>
@@ -564,7 +571,7 @@ function Index() {
             className="shrink-0 size-12 rounded-xl bg-cream/10 ring-1 ring-gold/40 grid place-items-center"
           >
             <img
-              src={vanessaAvatar}
+              src={christmas ? christmasVanessa : vanessaAvatar}
               alt=""
               width={32}
               height={32}

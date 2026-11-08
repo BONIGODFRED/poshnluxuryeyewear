@@ -70,12 +70,12 @@ export function ChristmasCountdown() {
   ] as const;
 
   return (
-    <div className="mx-5 mt-6 rounded-2xl bg-emerald text-ink p-4 text-center ring-1 ring-xmas-gold/50">
+    <div className="mx-5 mt-6 rounded-2xl bg-ink2 text-sand p-4 text-center ring-1 ring-gold/30">
       {isChristmas ? (
         <p className="font-display text-2xl">🎄 It's Christmas! Merry Christmas! 🎅</p>
       ) : (
         <>
-          <p className="text-[11px] uppercase tracking-[0.3em] text-xmas-gold">🎄 Countdown to Christmas</p>
+          <p className="text-[11px] uppercase tracking-[0.3em] text-gold">Countdown to Christmas</p>
           <div className="mt-2 grid grid-cols-4 gap-2">
             {parts.map(([label, n]) => (
               <div key={label} className="rounded-xl bg-ink/15 py-2">

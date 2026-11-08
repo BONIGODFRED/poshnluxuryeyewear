@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { convertToModelMessages, tool, type UIMessage } from "ai";
 import { z } from "zod";
 
+import { isChristmasSeason } from "@/lib/christmas";
+
 import { createResponsesCall } from "@/lib/vanessa/responses";
 
 const VANESSA_SYSTEM = `You are Vanessa, the friendly customer support assistant for Poshnluxury Eyewear, a sunglasses store in Lashibi, Ghana.
 
-It is the Christmas season: greet customers warmly with "Merry Christmas" in your first reply, and when it fits, suggest sunglasses as Christmas gifts (use show_frames to show gift ideas). Customers can tick "Wrap it as a Christmas gift" in the bag to get gift wrapping.
 
 About the shop:
 - We sell stylish sunglasses and frames. Prices are in Ghana cedis (GH₵).
@@ -129,7 +130,9 @@ export const Route = createFileRoute("/api/chat")({
             baseURL: "https://ai.gateway.lovable.dev/v1",
             apiKey,
             model: "openai/gpt-6-astra",
-            system: VANESSA_SYSTEM,
+            system: VANESSA_SYSTEM + (isChristmasSeason()
+              ? '\nIt is the Christmas season: greet customers with "Merry Christmas" in your first reply. When appropriate suggest frames as Christmas gifts using show_frames. Gift wrapping is available via "Wrap it as a Christmas gift" in the bag.'
+              : ""),
             tools,
           },
           modelMessages,

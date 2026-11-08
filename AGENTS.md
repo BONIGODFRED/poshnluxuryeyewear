@@ -11,5 +11,7 @@
 
 ## Rules
 
+- Centralize the Accra seasonal date rule in `src/lib/christmas.ts` and share presentation state through `ChristmasSeasonProvider`; the shop, cart, theme and Vanessa must switch together without a scheduled backend job.
+
 - Serve spoken audio (the shop welcome greeting) as a recording committed under `src/assets` and synthesized once offline; never synthesize per visitor, because every playback would be billed and slow.
 - Browsers block sound until the visitor touches the page, so audio that should start on arrival must try autoplay and fall back to starting on the first tap, and remember on the device once it has been heard so nobody is interrupted twice.
