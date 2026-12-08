@@ -11,6 +11,8 @@
 
 ## Rules
 
+- Keep prize-promotion date windows in `src/lib/letter-promotion.ts` and test their UTC boundaries; scope each campaign to an explicit year to avoid repeating an unapproved prize.
+
 - Keep installation manifest-only with stable root identity, scope and start URL; use local regular, maskable and Apple icons, and do not add an app-shell service worker unless offline use is explicitly requested, to prevent stale previews and catalogues.
 
 - Apply owner-selected featured product ordering by stable product IDs in the storefront only; preserve catalogue order elsewhere and customer-selected sort modes.

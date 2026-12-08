@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Prepare and test Accra midnight–12:05 a.m. reveal windows for December 20–25, 2026.
+- [ ] Christmas letter prize promotion: waiting on the exact phrase and in-shop versus phone notification choice before revealing letters.
+
 - [x] Restore original shop and keep countdown; automatically restore Christmas decorations December 1; verify both dates.
 
 - [x] Display all products on the shop page (fix slow load caused by base64 photos in DB)
