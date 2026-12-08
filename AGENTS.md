@@ -11,6 +11,8 @@
 
 ## Rules
 
+- Keep installation manifest-only with stable root identity, scope and start URL; use local regular, maskable and Apple icons, and do not add an app-shell service worker unless offline use is explicitly requested, to prevent stale previews and catalogues.
+
 - Apply owner-selected featured product ordering by stable product IDs in the storefront only; preserve catalogue order elsewhere and customer-selected sort modes.
 
 - Centralize the Accra seasonal date rule in `src/lib/christmas.ts` and share presentation state through `ChristmasSeasonProvider`; the shop, cart, theme and Vanessa must switch together without a scheduled backend job.
