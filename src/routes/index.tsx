@@ -13,6 +13,7 @@ import makolaSmoked from "@/assets/gallery-makola-smoked.jpg";
 import nimaTortoise from "@/assets/gallery-nima-tortoise.jpg";
 import { Reviews } from "@/components/Reviews";
 import { WelcomeVoice } from "@/components/WelcomeVoice";
+import { LetterPromotion } from "@/components/LetterPromotion";
 import { ChristmasCountdown, ChristmasEffects } from "@/components/ChristmasEffects";
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart, type Product } from "@/lib/cart";
@@ -263,6 +264,7 @@ function Index() {
   return (
     <div ref={rootRef} className="bg-ink text-sand font-body min-h-screen pb-28">
       <WelcomeVoice />
+      <LetterPromotion />
       {christmas && <ChristmasEffects />}
 
       {/* CHRISTMAS BANNER */}

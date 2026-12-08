@@ -12,6 +12,7 @@
 ## Rules
 
 - Keep prize-promotion date windows in `src/lib/letter-promotion.ts` and test their UTC boundaries; scope each campaign to an explicit year to avoid repeating an unapproved prize.
+- Mount `LetterPromotion` only on the storefront and refresh its time window on focus/visibility changes; reveal no collected-answer autofill and keep notification delivery in-page rather than push.
 
 - Keep installation manifest-only with stable root identity, scope and start URL; use local regular, maskable and Apple icons, and do not add an app-shell service worker unless offline use is explicitly requested, to prevent stale previews and catalogues.
 

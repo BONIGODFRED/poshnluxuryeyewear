@@ -2,7 +2,7 @@
 
 - [x] Prepare and test Accra midnight–12:05 a.m. reveal windows for December 20–25, 2026.
 - [x] Prepare and test three-letter daily groups for the confirmed phrase POSH EYEWEAR N LUXURY.
-- [ ] Christmas letter prize promotion: waiting on in-shop versus phone notification choice before activating notifications.
+- [x] Activate in-shop Christmas letter popup and verify daily reveals, midnight opening, 12:05 a.m. closing and phone layout.
 
 - [x] Restore original shop and keep countdown; automatically restore Christmas decorations December 1; verify both dates.
 
