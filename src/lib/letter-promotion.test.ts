@@ -1,8 +1,23 @@
 import { describe, test } from "node:test";
 import { strict as assert } from "node:assert";
-import { getLetterPromotionDay } from "./letter-promotion";
+import { getLetterPromotionDay, getLetterPromotionReveal } from "./letter-promotion";
 
 describe("Christmas letter promotion timing in Accra", () => {
+  test("reveals three letters daily and completes POSH EYEWEAR N LUXURY by December 25", () => {
+    const expected = ["POS", "HEY", "EWE", "ARN", "LUX", "URY"];
+    let collected = "";
+    for (const [index, letters] of expected.entries()) {
+      const reveal = getLetterPromotionReveal(Date.parse(`2026-12-${20 + index}T00:02:00Z`));
+      assert.deepEqual(reveal, { day: index + 1, letters });
+      collected += reveal?.letters ?? "";
+    }
+    assert.equal(collected, "POSH EYEWEAR N LUXURY".replaceAll(" ", ""));
+  });
+  test("returns no letters outside a reveal window", () => {
+    assert.equal(getLetterPromotionReveal(Date.parse("2026-12-20T00:05:00Z")), null);
+    assert.equal(getLetterPromotionReveal(Date.parse("2026-12-19T00:02:00Z")), null);
+    assert.equal(getLetterPromotionReveal(Date.parse("2026-12-26T00:02:00Z")), null);
+  });
   test("starts at midnight December 20 and ends after December 25", () => {
     assert.equal(getLetterPromotionDay(Date.parse("2026-12-19T23:59:59Z")), null);
     for (let day = 20; day <= 25; day++) {
