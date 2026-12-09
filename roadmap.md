@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add published-app offline reopening for previously loaded glasses; verified cached photos, saved bag and online-only ordering on a phone-sized production test.
+
 - [x] Prepare and test Accra midnight–12:05 a.m. reveal windows for December 20–25, 2026.
 - [x] Prepare and test three-letter daily groups for the confirmed phrase POSH EYEWEAR N LUXURY.
 - [x] Activate in-shop Christmas letter popup and verify daily reveals, midnight opening, 12:05 a.m. closing and phone layout.

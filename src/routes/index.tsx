@@ -18,6 +18,7 @@ import { ChristmasCountdown, ChristmasEffects } from "@/components/ChristmasEffe
 import { supabase } from "@/integrations/supabase/client";
 import { cedis, useCart, type Product } from "@/lib/cart";
 import { orderFeaturedProducts } from "@/lib/product-order";
+import { useOnline } from "@/hooks/use-online";
 import {
   DIRECTIONS_URL,
   getShopStatus,
@@ -43,10 +44,20 @@ function useLazyProductImage(id: string, fallback?: string) {
     const el = ref.current;
     if (!el) return;
     let active = true;
+    let seen = false;
+    const refresh = () => {
+      if (!seen) return;
+      void supabase.from("products").select("image_url").eq("id", id).single().then(({ data }) => {
+        if (!active) return;
+        if (data?.image_url) setSrc(data.image_url);
+        setLoaded(true);
+      });
+    };
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           io.disconnect();
+          seen = true;
           supabase
             .from("products")
             .select("image_url")
@@ -63,9 +74,13 @@ function useLazyProductImage(id: string, fallback?: string) {
       { rootMargin: "200px" },
     );
     io.observe(el);
+    window.addEventListener("online", refresh);
+    navigator.serviceWorker?.addEventListener("controllerchange", refresh);
     return () => {
       active = false;
       io.disconnect();
+      window.removeEventListener("online", refresh);
+      navigator.serviceWorker?.removeEventListener("controllerchange", refresh);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -211,6 +226,7 @@ function useShopStatus() {
 }
 
 function Index() {
+  const online = useOnline();
   const christmas = useChristmasSeason();
   const rootRef = useReveal();
   const cart = useCart();
@@ -247,17 +263,22 @@ function Index() {
 
   useEffect(() => {
     let active = true;
-    supabase
+    const refresh = () => { void supabase
       .from("products")
       .select("id,name,description,price_cedis,in_stock,sort_order,created_at,stock_qty")
       .order("sort_order", { ascending: true })
-      .then(({ data }) => {
+      .then(({ data, error }) => {
         if (!active) return;
-        setProducts((data ?? []).map((p) => ({ ...p, image_url: null })));
+        if (!error && data) setProducts(data.map((p) => ({ ...p, image_url: null })));
         setLoading(false);
-      });
+      }); };
+    refresh();
+    window.addEventListener("online", refresh);
+    navigator.serviceWorker?.addEventListener("controllerchange", refresh);
     return () => {
       active = false;
+      window.removeEventListener("online", refresh);
+      navigator.serviceWorker?.removeEventListener("controllerchange", refresh);
     };
   }, []);
 
@@ -265,6 +286,9 @@ function Index() {
     <div ref={rootRef} className="bg-ink text-sand font-body min-h-screen pb-28">
       <WelcomeVoice />
       <LetterPromotion />
+      {!online && <p role="status" className="bg-ink2 text-sand px-4 py-3 text-center text-sm">
+        You're browsing saved glasses. Prices and stock may have changed. Connect to the internet to order or chat with Vanessa.
+      </p>}
       {christmas && <ChristmasEffects />}
 
       {/* CHRISTMAS BANNER */}

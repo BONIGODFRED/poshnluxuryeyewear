@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { ChristmasSeasonProvider } from "@/components/ChristmasSeason";
+import { registerOfflineShop } from "@/lib/offline";
 
 function NotFoundComponent() {
   return (
@@ -141,6 +142,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => { void registerOfflineShop().catch(() => {}); }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

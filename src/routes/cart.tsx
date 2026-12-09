@@ -6,6 +6,8 @@ import { cedis, useCart } from "@/lib/cart";
 import { WHATSAPP } from "@/lib/shop";
 import { PAY_NAME, PAY_NUMBER } from "@/lib/orders";
 import { useChristmasSeason } from "@/components/ChristmasSeason";
+import { useOnline } from "@/hooks/use-online";
+import { canSendOnlineOrder } from "@/lib/offline-policy";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -43,6 +45,7 @@ const schema = z.object({
 });
 
 function CartPage() {
+  const online = useOnline();
   const christmas = useChristmasSeason();
   const { lines, total, count, setQty, remove, clear } = useCart();
   const [form, setForm] = useState({ name: "", phone: "", location: "", note: "" });
@@ -71,6 +74,10 @@ function CartPage() {
   const canSend = pay === "delivery" || (pay === "now" && !!shot);
 
   const sendOrder = () => {
+    if (!canSendOnlineOrder(navigator.onLine)) {
+      setErrors({ pay: "Connect to the internet to send your order on WhatsApp." });
+      return;
+    }
     const parsed = schema.safeParse(form);
     if (!parsed.success) {
       const next: Record<string, string> = {};
@@ -305,11 +312,12 @@ function CartPage() {
 
           <button
             onClick={sendOrder}
-            disabled={!canSend}
+            disabled={!canSend || !canSendOnlineOrder(online)}
             className="mt-6 w-full h-13 py-4 rounded-xl bg-gold text-ink font-medium text-sm disabled:opacity-40"
           >
             Send order on WhatsApp · {cedis(total)}
           </button>
+          {!online && <p role="status" className="mt-3 text-sm text-gold text-center">Your bag is saved. Connect to the internet to place your order.</p>}
           <button
             onClick={clear}
             className="mt-3 w-full h-11 rounded-xl bg-cream/8 ring-1 ring-cream/15 text-cream/70 text-sm"
