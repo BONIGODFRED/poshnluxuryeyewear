@@ -1,4 +1,4 @@
-import { allowOfflineWorker } from "./offline-policy";
+import { allowOfflineWorker, publicNavigationPath } from "./offline-policy";
 
 /** Only the published app gets a worker. Development and previews clear our worker. */
 export async function registerOfflineShop(): Promise<void> {
@@ -15,11 +15,12 @@ export async function registerOfflineShop(): Promise<void> {
   }
   const registration = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
   await navigator.serviceWorker.ready;
-  // SSR has no index.html; seed just the public shop navigation on first visit.
-  if (window.location.pathname === "/") {
+  // SSR has no index.html; seed the public shop page the visitor is actually on.
+  const page = publicNavigationPath(window.location.pathname);
+  if (page) {
     try {
       const cache = await caches.open(`workbox-runtime-${registration.scope}`);
-      if (!(await cache.match("/"))) await cache.add("/");
+      if (!(await cache.match(page))) await cache.add(page);
     } catch { /* The next successful online visit can seed it. */ }
   }
 }

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { allowOfflineWorker, canSendOnlineOrder, publicCataloguePattern } from "./offline-policy";
+import { allowOfflineWorker, canSendOnlineOrder, publicCataloguePattern, publicNavigationPath } from "./offline-policy";
 
 test("published shop supports reopening without data, but preview and development never register", () => {
   assert.equal(allowOfflineWorker("poshnluxuryeyewear.lovable.app", true, false, false), true);
@@ -26,4 +26,13 @@ test("offline copies include only public product lists and photos, never owner r
     assert.equal(pattern.test(`https://cloud.example.com${path}`), false);
   }
   assert.equal(pattern.test("https://other.example.com/rest/v1/products?select=image_url"), false);
+});
+
+test("only the shop and the bag can be reopened without data", () => {
+  assert.equal(publicNavigationPath("/"), "/");
+  assert.equal(publicNavigationPath("/cart"), "/cart");
+  assert.equal(publicNavigationPath("/cart/"), "/cart");
+  for (const path of ["/dashboard", "/chat", "/chat/thread-1", "/auth", "/api/chat", "/reviews"]) {
+    assert.equal(publicNavigationPath(path), null, path);
+  }
 });

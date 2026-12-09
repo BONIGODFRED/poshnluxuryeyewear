@@ -7,7 +7,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { VitePWA } from "vite-plugin-pwa";
 import { loadEnv } from "vite";
-import { publicCataloguePattern } from "./src/lib/offline-policy";
+import { publicCataloguePattern, publicNavigationPath } from "./src/lib/offline-policy";
 
 const cloudOrigin = loadEnv("production", process.cwd(), "VITE_")["VITE_SUPABASE_URL"] ?? "https://invalid.local";
 
@@ -23,14 +23,14 @@ export default defineConfig({
       devOptions: { enabled: false },
       workbox: {
         navigateFallback: null,
-        globPatterns: ["**/*.{js,css,png,jpg,jpeg,webp,svg,woff2}"],
+        globPatterns: ["**/*.{js,css,png,jpg,jpeg,webp,svg,woff2,mp3,webmanifest}"],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
         runtimeCaching: [
           {
-            urlPattern: ({ request, url }) => request.mode === "navigate" && url.origin === self.location.origin && url.pathname === "/",
+            urlPattern: ({ request, url }) => request.mode === "navigate" && url.origin === self.location.origin && publicNavigationPath(url.pathname) !== null,
             handler: "NetworkFirst",
             options: { networkTimeoutSeconds: 3, cacheableResponse: { statuses: [200] } },
           },
